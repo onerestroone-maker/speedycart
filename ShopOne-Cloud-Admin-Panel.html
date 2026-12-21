@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShopOne Cloud - Admin Panel, Client Stores, License, Domain & Hosting</title>
+<!--
+============================================================
+ CHANGE ANYTHING - CONFIG
+ Platform name, your base domain, admin login, WhatsApp.
+ Run with server.js for central license + client data on
+ YOUR server. Without server it works in demo local mode.
+============================================================
+-->
+<script>
+const CONFIG={
+ PLATFORM_NAME:"ShopOne Cloud",
+ BASE_DOMAIN:"shopone.in",          // client store: shopname.shopone.in
+ ADMIN_USERNAME:"admin",
+ ADMIN_PASSWORD:"admin123",         // CHANGE before real use
+ SUPPORT_WHATSAPP:"",               // e.g. 919876543210
+ CURRENCY:"₹"
+};
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--primary:#e11d2e;--secondary:#111827;--accent:#ff7a00;--bg:#fff5f5;--surface:#fff;--text:#1f2937;--muted:#6b7280;--border:#f0d7d7;--radius:16px}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button{font-family:inherit;cursor:pointer}input,select,textarea{font-family:inherit}
+header{position:sticky;top:0;z-index:50;background:var(--surface);border-bottom:3px solid var(--primary);box-shadow:0 2px 14px rgba(0,0,0,.08)}
+.hwrap{max-width:1260px;margin:auto;display:flex;gap:12px;align-items:center;padding:12px 16px;flex-wrap:wrap}
+.logo{font-size:27px;font-weight:900;color:var(--primary)}.logo span{color:var(--secondary)}
+.tag{font-size:11px;color:var(--muted)}
+.btn{background:var(--primary);color:#fff;border:0;border-radius:999px;padding:11px 20px;font-weight:800}
+.btn:hover{filter:brightness(1.08)}.btn.dark{background:var(--secondary)}.btn.ghost{background:var(--surface);color:var(--primary);border:2px solid var(--primary)}
+.btn.green{background:#16a34a}.btn.red{background:#dc2626}.btn.small{padding:7px 13px;font-size:13px}.btn.white{background:#fff;color:var(--primary)}
+.wrap{max-width:1260px;margin:auto;padding:20px 16px 46px}
+.hero{background:linear-gradient(120deg,var(--primary),var(--accent));color:#fff;border-radius:24px;padding:36px 28px}
+.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.12;max-width:820px}.hero p{margin:12px 0 20px;font-size:17px;opacity:.96;max-width:820px;line-height:1.55}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0}
+.step{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:20px}
+.step .e{font-size:36px}.step b{display:block;font-size:17px;margin:8px 0 5px}.step p{color:var(--muted);font-size:14px;line-height:1.55}
+.sec{font-size:25px;font-weight:900;margin:28px 0 14px}.sec span{color:var(--primary)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:20px}
+.card:hover{box-shadow:0 12px 28px rgba(0,0,0,.1)}
+.pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:800;color:#fff}
+.muted{color:var(--muted);font-size:14px;line-height:1.55}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.tab{border:1.5px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:10px 17px;font-weight:800}
+.tab.on{background:var(--secondary);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.stat{background:var(--surface);border:1.5px solid var(--border);border-top:5px solid var(--primary);border-radius:var(--radius);padding:18px}
+.stat .e{font-size:28px}.stat b{font-size:29px;display:block;margin:4px 0}.stat p{color:var(--muted);font-weight:700;font-size:13px}
+.panel{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:20px;margin-top:16px;overflow-x:auto}
+.panel h3{margin-bottom:8px}.sub{color:var(--muted);font-size:14px;margin-bottom:14px;line-height:1.55}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+th{text-align:left;background:var(--bg);padding:10px;border-bottom:2px solid var(--border)}
+td{padding:10px;border-bottom:1px solid var(--border);vertical-align:top}
+label{font-size:13px;font-weight:800;display:block;margin:12px 0 5px}
+.finput{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:12px;font-size:15px;background:var(--surface);color:var(--text)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:700px){.f2,.f3{grid-template-columns:1fr}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:none;align-items:center;justify-content:center;padding:14px}
+.modal.on{display:flex}.mbox{background:var(--surface);border-radius:20px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:24px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(90px);background:var(--secondary);color:#fff;padding:14px 24px;border-radius:999px;font-weight:700;z-index:200;transition:.3s;max-width:94vw;text-align:center}
+.toast.on{transform:translateX(-50%)}.hidden{display:none!important}
+.key{font-family:Consolas,monospace;font-weight:800;background:var(--bg);border:1.5px dashed var(--primary);border-radius:10px;padding:8px 11px;display:inline-block;word-break:break-all}
+.swatches{display:flex;gap:5px}.sw{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ddd}
+.designGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.designCard{border:2.5px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;background:var(--surface)}
+.designCard.on{border-color:var(--primary);box-shadow:0 8px 22px rgba(0,0,0,.14)}
+.designPrev{height:86px;color:#fff;padding:12px;font-weight:900;display:flex;flex-direction:column;justify-content:space-between}
+.designPrev small{font-weight:600;opacity:.92}.designBody{padding:11px;font-weight:800;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.upload{border:2px dashed var(--border);border-radius:14px;padding:16px;text-align:center;background:var(--bg)}
+.upload img{max-width:100%;max-height:150px;border-radius:12px;margin-bottom:10px}
+.logoImg{width:52px;height:52px;border-radius:14px;object-fit:cover;background:var(--bg)}
+.bannerImg{width:100%;height:220px;object-fit:cover;border-radius:18px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:15px}
+.pcard{background:#fff;border:1.5px solid var(--border);border-radius:16px;overflow:hidden;color:#1f2937}
+.pimg{height:165px;display:flex;align-items:center;justify-content:center;font-size:78px;background:#f8fafc}
+.pimg img{width:100%;height:100%;object-fit:cover}.pbody{padding:14px}
+.price{font-size:20px;font-weight:900}.mrp{text-decoration:line-through;color:#6b7280;font-size:14px;margin-left:6px}
+.notice{border-radius:14px;padding:15px 17px;font-weight:700;line-height:1.55;margin:14px 0}
+.notice.ok{background:#dcfce7;color:#14532d}.notice.warn{background:#fef3c7;color:#713f12}.notice.bad{background:#fee2e2;color:#7f1d1d}
+code{background:var(--bg);padding:2px 7px;border-radius:7px;font-weight:700}
+</style></head><body>
+<header><div class="hwrap">
+ <div><div class="logo" id="platformLogo"></div><div class="tag">Super Admin • Client Stores • License • Domain • Hosting</div></div>
+ <div style="flex:1"></div><span class="pill" id="serverBadge" style="background:#d97706">Checking server…</span>
+ <button class="btn ghost small" onclick="showHome()">🏠 Home</button>
+ <button class="btn dark small" onclick="openAdminLogin()">👑 Super Admin</button>
+ <button class="btn ghost small" onclick="openResellerLogin()">🤝 Reseller Login</button>
+ <button class="btn small" onclick="openClientLogin()">🏪 Client Login</button>
+</div></header>
+
+<main class="wrap" id="homeView">
+ <section class="hero"><h1>Super Admin + Reseller + Client Admin. Full Control. 👑</h1>
+ <p>You create the client store, select design + theme, set domain & hosting, and issue the license. The license shows in your Admin Panel and on your server. Client logs in separately and adds logo, product photos, banners and anything extra — only inside their license.</p>
+ <button class="btn white" onclick="openAdminLogin()">👑 Open Super Admin</button>
+ <button class="btn dark" style="margin-left:8px" onclick="openClientLogin()">🏪 Client Demo Login</button>
+ <button class="btn ghost" style="margin-left:8px" onclick="openResellerLogin()">🤝 Reseller Demo</button></section>
+ <div class="flow">
+  <div class="step"><span class="e">1️⃣👑</span><b>You Create Store</b><p>Admin → Create Client Store: shop name, client login, design, theme, domain, hosting plan.</p></div>
+  <div class="step"><span class="e">2️⃣🔑</span><b>You Set License</b><p>Trial / Monthly / Yearly / Lifetime, max products, expiry. Block or renew anytime from Admin + server.</p></div>
+  <div class="step"><span class="e">3️⃣🏪</span><b>Client Adds Everything</b><p>Client panel: logo photo, banner, product photos, prices, stock, offers, about, social links.</p></div>
+  <div class="step"><span class="e">4️⃣🌐</span><b>Store Goes Live</b><p>On subdomain like <code>shopname.shopone.in</code> or client's own custom domain after DNS pointing.</p></div>
+ </div>
+ <h2 class="sec">Live Demo <span>Client Stores</span></h2><div class="grid" id="demoStores"></div>
+ <h2 class="sec">14 Designs + <span>24 Themes</span></h2><div class="designGrid" id="homeDesigns"></div>
+</main>
+
+<main class="wrap hidden" id="adminView">
+ <h2 style="font-size:27px">👑 Super Admin Panel</h2>
+ <p class="muted">You control every client store, design, domain, hosting and license. <span id="adminServerNote"></span></p>
+ <div class="tabs" id="adminTabs"></div><div id="adminBody"></div>
+</main>
+
+<main class="wrap hidden" id="clientView">
+ <div id="clientHead"></div><div class="tabs" id="clientTabs"></div><div id="clientBody"></div>
+</main>
+
+<main class="wrap hidden" id="resellerView"><div id="resellerHead"></div><div class="tabs" id="resellerTabs"></div><div id="resellerBody"></div></main>
+<main class="wrap hidden" id="previewView"><div id="previewBody"></div></main>
+<div class="modal" id="modal"><div class="mbox" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const THEMES={
+ "red-bold":{name:"Red Bold",primary:"#e11d2e",secondary:"#111827",accent:"#ff7a00"},
+ "ocean":{name:"Ocean Blue",primary:"#0369a1",secondary:"#0c2d48",accent:"#06b6d4"},
+ "emerald":{name:"Emerald Green",primary:"#059669",secondary:"#064e3b",accent:"#84cc16"},
+ "royal":{name:"Royal Purple",primary:"#7c3aed",secondary:"#2e1065",accent:"#ec4899"},
+ "sunset":{name:"Sunset Orange",primary:"#ea580c",secondary:"#431407",accent:"#facc15"},
+ "rose":{name:"Rose Pink",primary:"#db2777",secondary:"#500724",accent:"#fb7185"},
+ "midnight":{name:"Midnight Dark",primary:"#f59e0b",secondary:"#000000",accent:"#38bdf8"},
+ "golden":{name:"Golden Luxury",primary:"#b45309",secondary:"#1c1206",accent:"#f59e0b"},
+ "teal":{name:"Teal Fresh",primary:"#0d9488",secondary:"#042f2e",accent:"#22d3ee"},
+ "indigo":{name:"Indigo Modern",primary:"#4f46e5",secondary:"#1e1b4b",accent:"#06b6d4"},
+ "maroon":{name:"Maroon Classic",primary:"#881337",secondary:"#2a0a12",accent:"#d97706"},
+ "lime":{name:"Lime Fresh",primary:"#65a30d",secondary:"#1a2e05",accent:"#f59e0b"},
+ "coral":{name:"Coral Pop",primary:"#f43f5e",secondary:"#4c0519",accent:"#fb923c"},
+ "navy-gold":{name:"Navy Gold Premium",primary:"#1e3a8a",secondary:"#0a1128",accent:"#d4af37"},
+ "mint":{name:"Mint Fresh",primary:"#10b981",secondary:"#022c22",accent:"#2dd4bf"},
+ "lavender":{name:"Lavender Soft",primary:"#8b5cf6",secondary:"#2e1065",accent:"#f0abfc"},
+ "coffee":{name:"Coffee Brown",primary:"#92400e",secondary:"#291505",accent:"#d97706"},
+ "sky":{name:"Sky Blue",primary:"#0284c7",secondary:"#082f49",accent:"#38bdf8"},
+ "forest":{name:"Forest Green",primary:"#166534",secondary:"#052e16",accent:"#a3e635"},
+ "ruby":{name:"Ruby Red",primary:"#be123c",secondary:"#2a0a12",accent:"#f59e0b"},
+ "slate":{name:"Slate Professional",primary:"#475569",secondary:"#0f172a",accent:"#06b6d4"},
+ "peach":{name:"Peach Soft",primary:"#ea580c",secondary:"#431407",accent:"#fda4af"},
+ "aqua":{name:"Aqua Splash",primary:"#0891b2",secondary:"#083344",accent:"#22d3ee"},
+ "black-white":{name:"Black & White",primary:"#111827",secondary:"#000000",accent:"#6b7280"}};
+const DESIGNS={
+ classic:{name:"Classic Store",icon:"🏪",desc:"Best for general shops"},
+ modern:{name:"Modern Minimal",icon:"✨",desc:"Clean premium look"},
+ fashion:{name:"Fashion Boutique",icon:"👗",desc:"Clothes, shoes, beauty"},
+ grocery:{name:"Grocery / Kirana",icon:"🛒",desc:"Daily needs, fast order"},
+ electronics:{name:"Electronics Pro",icon:"📱",desc:"Mobiles, gadgets, appliances"},
+ restaurant:{name:"Food & Restaurant",icon:"🍽️",desc:"Menu-style product cards"},
+ jewellery:{name:"Jewellery Luxury",icon:"💎",desc:"Gold, diamond, bridal"},
+ pharmacy:{name:"Pharmacy / Medical",icon:"💊",desc:"Medicine, health care"},
+ furniture:{name:"Furniture & Decor",icon:"🛋️",desc:"Sofa, bed, home decor"},
+ bakery:{name:"Bakery & Cake",icon:"🎂",desc:"Cake, sweets, snacks"},
+ salon:{name:"Salon & Beauty",icon:"💇",desc:"Salon, cosmetics, spa"},
+ autoparts:{name:"Auto Parts",icon:"🔧",desc:"Vehicle parts, accessories"},
+ books:{name:"Books & Stationery",icon:"📚",desc:"Books, school, office"},
+ toys:{name:"Toys & Kids",icon:"🧸",desc:"Toys, kids fashion"}};
+const PLANS={Trial:{days:15,price:0},Monthly:{days:30,price:499},Yearly:{days:365,price:4999},Lifetime:{days:36500,price:14999}};
+function prod(name,cat,price,mrp,stock,emoji,desc){return{id:"p"+Math.random().toString(36).slice(2,9),name,cat,price,mrp,stock,emoji,img:"",desc:desc||""}}
+function makeKey(){const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";const g=()=>Array.from({length:4},()=>c[Math.floor(Math.random()*c.length)]).join("");return "SHOP-"+g()+"-"+g()+"-"+g()}
+function expiryFor(plan,from){return (from||Date.now())+PLANS[plan].days*864e5}
+const FEATURES={products:"🛍️ Products",orders:"📦 Orders",banners:"🖼️ Banners & Extra",companyBill:"🧾 Company & Bill Setting",paymentQR:"💳 Payment UPI QR",paymentAPI:"🔌 Payment API (Razorpay etc)",whatsappOrder:"💬 WhatsApp Order",cod:"💵 Cash on Delivery",coupons:"🎁 Coupons",wishlist:"❤️ Wishlist",stock:"📦 Stock Management",reports:"📊 Reports",customDomain:"🌐 Custom Domain",themeChange:"🎨 Theme Change by Client"};
+function defaultFeatures(){const f={};Object.keys(FEATURES).forEach(k=>f[k]=true);return f}
+function defaultBill(){return{legalName:"",gstin:"",pan:"",state:"",prefix:"INV",format:"A4",footer:"Thank you for shopping with us!",terms:"Goods once sold will not be taken back.",gstPercent:18,showLogo:true,showQR:true,showGST:true}}
+function defaultPayment(){return{upiId:"",upiName:"",qrImg:"",cod:true,razorpayKey:"",razorpaySecret:"",stripeKey:"",paytmMid:"",phonepeMid:"",webhookUrl:"",apiKey:"",whatsappApiToken:""}}
+function seedStore(o){return Object.assign({id:"s"+Math.random().toString(36).slice(2,9),logo:"",banner:"",tagline:"Best quality, best price",announcement:"🔥 Sale Live! Free delivery on big orders | COD Available",address:"",whatsappStore:"",about:"Welcome to our store. Quality products at honest prices.",social:{instagram:"",facebook:"",youtube:""},banners:[],orders:[],products:[],resellerId:"",features:defaultFeatures(),bill:defaultBill(),payment:defaultPayment()},o)}
+function defaultDB(){const now=Date.now();return{
+ platform:{name:CONFIG.PLATFORM_NAME,baseDomain:CONFIG.BASE_DOMAIN,adminUser:CONFIG.ADMIN_USERNAME,adminPass:CONFIG.ADMIN_PASSWORD,whatsapp:CONFIG.SUPPORT_WHATSAPP,currency:CONFIG.CURRENCY},
+ resellers:[{id:"r1",name:"Demo Reseller",username:"reseller",password:"reseller123",phone:"9876500000",email:"reseller@demo.in",quota:10,commission:30,status:"Active"}],
+ stores:[
+  seedStore({clientName:"Demo Client",shopName:"Fashion Hub",slug:"fashionhub",domain:"fashionhub."+CONFIG.BASE_DOMAIN,domainType:"Subdomain",hostingPlan:"Pro",hostingStatus:"Active",ssl:"Active",design:"fashion",theme:"rose",username:"client",password:"client123",phone:"9876543210",email:"client@demo.in",
+   license:{key:"SHOP-DEMO-FASH-2026",plan:"Yearly",start:now-20*864e5,expiry:now+345*864e5,maxProducts:500,maxStaff:5,status:"Active"},
+   products:[prod("Women's Ethnic Kurti Set","Fashion",999,2999,65,"👗","Festive set, sizes S-XXL"),prod("Men's Cotton T-Shirt Pack of 3","Fashion",599,1499,120,"👕","Breathable cotton"),prod("Running Sports Shoes","Footwear",1499,3499,58,"👟","Lightweight cushioned sole"),prod("Vitamin C Face Serum","Beauty",399,999,200,"🧴","Glowing skin serum")],
+   orders:[{id:"FH1001",date:now-864e5,name:"Priya Patel",phone:"9123456780",total:1998,pay:"UPI",status:"Shipped",items:"Kurti Set × 2"},{id:"FH1002",date:now,name:"Rahul Sharma",phone:"9876543210",total:648,pay:"COD",status:"Pending",items:"T-Shirt Pack × 1"}]}),
+  seedStore({clientName:"Amit Traders",shopName:"Fresh Kirana Store",slug:"freshkirana",domain:"freshkirana."+CONFIG.BASE_DOMAIN,domainType:"Subdomain",hostingPlan:"Basic",hostingStatus:"Active",ssl:"Active",design:"grocery",theme:"emerald",resellerId:"r1",username:"kirana",password:"kirana123",phone:"9988776655",email:"amit@demo.in",
+   license:{key:"SHOP-KIRA-NA20-26AB",plan:"Monthly",start:now-10*864e5,expiry:now+20*864e5,maxProducts:200,maxStaff:2,status:"Active"},
+   products:[prod("Organic Almonds 500g","Grocery",549,899,150,"🥜","Premium California almonds"),prod("Basmati Rice 5kg","Grocery",649,899,80,"🍚","Long grain premium rice"),prod("Cold Pressed Mustard Oil 1L","Grocery",219,299,95,"🫙","Pure and natural")]}),
+  seedStore({clientName:"Tech World",shopName:"Tech World Electronics",slug:"techworld",domain:"techworldshop.in",domainType:"Custom Domain",hostingPlan:"Business",hostingStatus:"Pending DNS",ssl:"Pending",design:"electronics",theme:"ocean",username:"tech",password:"tech123",phone:"9000011111",email:"tech@demo.in",
+   license:{key:"SHOP-TECH-WORL-D789",plan:"Trial",start:now-5*864e5,expiry:now+10*864e5,maxProducts:100,maxStaff:3,status:"Active"},
+   products:[prod("Wireless Earbuds 40H Case","Electronics",1299,3999,85,"🎧","Deep bass, fast charging"),prod("Smart Watch AMOLED","Electronics",2499,7999,40,"⌚","Calling + health tracking"),prod("Fast Charger 65W","Electronics",899,1999,140,"🔌","Type-C fast charging")]})
+ ]}}
+let DB;try{DB=JSON.parse(localStorage.getItem("shopone_cloud_v1"))||defaultDB()}catch(e){DB=defaultDB()}
+if(!DB.platform||!DB.stores)DB=defaultDB();
+function normalizeDB(){if(!DB.resellers)DB.resellers=defaultDB().resellers;
+ DB.stores.forEach(s=>{s.features=Object.assign(defaultFeatures(),s.features||{});
+  s.bill=Object.assign(defaultBill(),s.bill||{});s.payment=Object.assign(defaultPayment(),s.payment||{});
+  if(s.resellerId===undefined)s.resellerId="";if(!s.social)s.social={instagram:"",facebook:"",youtube:""}})}
+normalizeDB();
+let adminLogged=sessionStorage.getItem("sc_admin")==="1",adminTab="dashboard",editingStoreId="";
+let clientStoreId=sessionStorage.getItem("sc_client")||"",clientTab="dashboard";
+let serverMode=false,adminToken=sessionStorage.getItem("sc_admin_token")||"",clientToken=sessionStorage.getItem("sc_client_token")||"";
+let resellerId=sessionStorage.getItem("sc_reseller")||"",resellerTab="dashboard",editingResellerStoreId="",resellerToken=sessionStorage.getItem("sc_reseller_token")||"",tmpQR="";
+let tmpLogo="",tmpBanner="",tmpProductImg="",tmpExtraImg="",previewCart={};
+function save(){try{localStorage.setItem("shopone_cloud_v1",JSON.stringify(DB))}catch(e){toast("⚠️ Storage full - use smaller photos or server mode")}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function money(n){return DB.platform.currency+Number(n||0).toLocaleString("en-IN")}
+function slugify(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,30)||"mystore"}
+function fmtDate(t){return new Date(t).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),3000)}
+function licenseState(s){const L=s.license;if(L.status!=="Active")return{label:"Blocked",color:"#dc2626",ok:false,days:0};
+ const days=Math.ceil((L.expiry-Date.now())/864e5);
+ if(days<0)return{label:"Expired",color:"#dc2626",ok:false,days};
+ if(days<=7)return{label:"Expiring in "+days+"d",color:"#d97706",ok:true,days};
+ return{label:"Active",color:"#16a34a",ok:true,days}}
+function storeById(id){return DB.stores.find(s=>s.id===id)}
+async function api(path,opts){opts=opts||{};const r=await fetch(path,{method:opts.method||"GET",headers:Object.assign({"Content-Type":"application/json"},opts.token?{Authorization:"Bearer "+opts.token}:{}),body:opts.body?JSON.stringify(opts.body):undefined});
+ const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||("Server error "+r.status));return data}
+async function checkServer(){
+ const badge=document.getElementById("serverBadge");
+ if(location.protocol==="file:"){serverMode=false;badge.textContent="🟡 Demo Local Mode";badge.style.background="#d97706";return}
+ try{await api("/api/health");serverMode=true;badge.textContent="🟢 Server Connected";badge.style.background="#16a34a"}
+ catch(e){serverMode=false;badge.textContent="🟡 Demo Local Mode";badge.style.background="#d97706"}
+}
+async function syncStoreToServer(store){
+ if(!serverMode)return;
+ try{
+  if(adminToken)await api("/api/admin/stores",{method:"POST",token:adminToken,body:{store}});
+  else if(resellerToken)await api("/api/reseller/stores",{method:"POST",token:resellerToken,body:{store}});
+  else if(clientToken&&store.id===clientStoreId)await api("/api/client/store",{method:"PUT",token:clientToken,body:{store}});
+ }catch(e){toast("⚠️ Server sync failed: "+e.message)}
+}
+function openModal(html){document.getElementById("modalBox").innerHTML=html;document.getElementById("modal").classList.add("on")}
+function closeModal(){document.getElementById("modal").classList.remove("on")}
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+function showOnly(id){["homeView","adminView","clientView","previewView","resellerView"].forEach(v=>document.getElementById(v).classList.toggle("hidden",v!==id));window.scrollTo(0,0)}
+function showHome(){showOnly("homeView");renderHome()}
+function renderHome(){
+ const parts=DB.platform.name.split(" ");
+ document.getElementById("platformLogo").innerHTML="🛍️ "+esc(parts[0])+" <span>"+esc(parts.slice(1).join(" "))+"</span>";
+ document.getElementById("demoStores").innerHTML=DB.stores.map(s=>{const t=THEMES[s.theme],ls=licenseState(s);return '<div class="card">'+
+  '<div style="display:flex;gap:12px;align-items:center">'+(s.logo?'<img class="logoImg" src="'+s.logo+'">':'<div class="logoImg" style="display:flex;align-items:center;justify-content:center;font-size:28px">'+DESIGNS[s.design].icon+"</div>")+
+  "<div><b style='font-size:19px'>"+esc(s.shopName)+"</b><div class='muted'>🌐 "+esc(s.domain)+"</div></div></div>"+
+  '<p class="muted" style="margin:12px 0">'+DESIGNS[s.design].icon+" "+DESIGNS[s.design].name+" • 🎨 "+t.name+"<br>🛍️ "+s.products.length+" products • Hosting: "+esc(s.hostingStatus)+"</p>"+
+  '<span class="pill" style="background:'+ls.color+'">🔑 License '+ls.label+"</span> <span class='pill' style='background:"+t.primary+"'>"+esc(s.license.plan)+"</span>"+
+  '<div style="display:flex;gap:8px;margin-top:15px;flex-wrap:wrap"><button class="btn small" style="background:'+t.primary+'" onclick="previewStore(\''+s.id+'\')">👁️ View Store</button>'+
+  '<button class="btn small ghost" onclick="openClientLogin(\''+esc(s.username)+'\')">🏪 Client Login</button></div></div>'}).join("");
+ document.getElementById("homeDesigns").innerHTML=Object.entries(DESIGNS).map(([k,d],i)=>{const t=Object.values(THEMES)[i*2%12];return '<div class="designCard"><div class="designPrev" style="background:linear-gradient(120deg,'+t.primary+","+t.accent+')"><span>'+d.icon+" "+d.name+"</span><small>Shop Now →</small></div><div class='designBody'>"+d.desc+'<span class="swatches"><i class="sw" style="background:'+t.primary+'"></i><i class="sw" style="background:'+t.secondary+'"></i><i class="sw" style="background:'+t.accent+'"></i></span></div></div>'}).join("");
+}
+function themeOptions(sel){return Object.entries(THEMES).map(([k,t])=>'<option value="'+k+'"'+(sel===k?" selected":"")+">🎨 "+t.name+"</option>").join("")}
+function designOptions(sel){return Object.entries(DESIGNS).map(([k,d])=>'<option value="'+k+'"'+(sel===k?" selected":"")+">"+d.icon+" "+d.name+"</option>").join("")}
+function handlePhoto(input,cb){
+ const f=input.files[0];if(!f)return;
+ const img=new Image(),url=URL.createObjectURL(f);
+ img.onload=()=>{const max=900,scale=Math.min(1,max/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  cb(c.toDataURL("image/jpeg",0.82));toast("📸 Photo added")};
+ img.onerror=()=>toast("❌ Could not read this photo");img.src=url;
+}
+function copyText(txt,msg){
+ if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast(msg||"📋 Copied")).catch(()=>toast(txt));
+ else toast(txt);
+}
+</script>
+<script>
+/* ================= SUPER ADMIN ================= */
+function openAdminLogin(){
+ if(adminLogged)return showAdmin();
+ openModal("<h2>👑 Super Admin Login</h2><p class='muted' style='margin:6px 0 8px'>Only you (platform owner) can create stores, domains, hosting and licenses.</p>"+
+ '<label>Username</label><input class="finput" id="adUser" value="'+esc(DB.platform.adminUser)+'">'+
+ '<label>Password</label><input class="finput" id="adPass" type="password" placeholder="Admin password" onkeydown="if(event.key===\'Enter\')adminLogin()">'+
+ '<button class="btn dark" style="width:100%;margin-top:16px;padding:14px" onclick="adminLogin()">🔐 Login to Admin Panel</button>'+
+ '<button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Cancel</button>');
+}
+async function adminLogin(){
+ const u=document.getElementById("adUser").value.trim(),p=document.getElementById("adPass").value;
+ if(serverMode){
+  try{const r=await api("/api/admin/login",{method:"POST",body:{username:u,password:p}});
+   adminToken=r.token;sessionStorage.setItem("sc_admin_token",adminToken);
+   try{const rr=await api("/api/admin/resellers",{token:adminToken});if(rr.resellers&&rr.resellers.length)DB.resellers=rr.resellers;
+    else for(const r of DB.resellers)await api("/api/admin/resellers",{method:"POST",token:adminToken,body:{reseller:r}})}catch(e){}
+   const serverStores=(await api("/api/admin/stores",{token:adminToken})).stores||[];
+   if(!serverStores.length){for(const s of DB.stores)await syncStoreToServer(s);toast("🟢 Server connected - stores saved on your server")}
+   else{const ids=new Set(serverStores.map(s=>s.id));const localOnly=DB.stores.filter(s=>!ids.has(s.id));
+    DB.stores=serverStores.concat(localOnly);for(const s of localOnly)await syncStoreToServer(s);save()}
+  }catch(e){return toast("❌ "+e.message)}
+ }else if(u!==DB.platform.adminUser||p!==DB.platform.adminPass)return toast("❌ Wrong admin username or password");
+ adminLogged=true;sessionStorage.setItem("sc_admin","1");closeModal();showAdmin();toast("👑 Welcome Super Admin!");
+}
+function adminLogout(){adminLogged=false;adminToken="";sessionStorage.removeItem("sc_admin");sessionStorage.removeItem("sc_admin_token");showHome();toast("Admin logged out")}
+function showAdmin(){showOnly("adminView");renderAdmin()}
+const ATABS=[["dashboard","📊 Dashboard"],["create","➕ Create Client Store"],["stores","🏪 Client Stores"],["licenses","🔑 Licenses"],["resellers","🤝 Resellers"],["hosting","🌐 Domain & Hosting"],["settings","⚙️ Platform Settings"]];
+function renderAdmin(){
+ document.getElementById("adminServerNote").innerHTML=serverMode?"<b style='color:#16a34a'>🟢 Licenses & stores are saved on your server.</b>":"<b style='color:#d97706'>🟡 Demo local mode - run server.js to save licenses on your server.</b>";
+ document.getElementById("adminTabs").innerHTML=ATABS.map(t=>'<button class="tab'+(adminTab===t[0]?" on":"")+'" onclick="adminTab=\''+t[0]+'\';renderAdmin()">'+t[1]+'</button>').join("")+
+  '<button class="tab" onclick="adminLogout()">Logout</button>';
+ ({dashboard:adDashboard,create:adCreate,stores:adStores,licenses:adLicenses,resellers:adResellers,hosting:adHosting,settings:adSettings}[adminTab]||adDashboard)();
+}
+function adDashboard(){
+ const active=DB.stores.filter(s=>licenseState(s).ok),expired=DB.stores.filter(s=>!licenseState(s).ok);
+ const revenue=DB.stores.reduce((a,s)=>a+(PLANS[s.license.plan]?PLANS[s.license.plan].price:0),0);
+ document.getElementById("adminBody").innerHTML='<div class="stats">'+
+ '<div class="stat"><span class="e">🏪</span><b>'+DB.stores.length+'</b><p>Client Stores</p></div>'+
+ '<div class="stat"><span class="e">🔑</span><b>'+active.length+'</b><p>Active Licenses</p></div>'+
+ '<div class="stat"><span class="e">⚠️</span><b>'+expired.length+'</b><p>Expired / Blocked</p></div>'+
+ '<div class="stat"><span class="e">💰</span><b>'+money(revenue)+'</b><p>License Value (plans)</p></div>'+
+ '<div class="stat"><span class="e">🤝</span><b>'+DB.resellers.length+'</b><p>Resellers</p></div></div>'+
+ '<div class="panel"><h3>🏪 All Client Stores</h3>'+storesTable()+'</div>'+
+ '<div class="notice ok">✅ Your control: create store → select design/theme → set domain + hosting → issue license. Client can change only their own store content. Block/renew license anytime - client panel locks automatically when blocked/expired.</div>';
+}
+function storesTable(){
+ if(!DB.stores.length)return "<p class='muted'>No client stores yet. Create your first store.</p>";
+ return "<table><tr><th>Store / Client</th><th>Design</th><th>Domain & Hosting</th><th>License</th><th>Client Login</th><th>Actions</th></tr>"+
+ DB.stores.map(s=>{const ls=licenseState(s),t=THEMES[s.theme];return "<tr><td><b>"+esc(s.shopName)+"</b><br><small>"+esc(s.clientName)+"<br>"+esc(s.phone)+" • "+esc(s.email)+"</small></td>"+
+ "<td>"+DESIGNS[s.design].icon+" "+DESIGNS[s.design].name+"<br><span class='pill' style='background:"+t.primary+"'>🎨 "+t.name+"</span></td>"+
+ "<td>🌐 <b>"+esc(s.domain)+"</b><br><small>"+esc(s.domainType)+" • "+esc(s.hostingPlan)+" Hosting • "+esc(s.hostingStatus)+"<br>SSL: "+esc(s.ssl)+"</small></td>"+
+ "<td><span class='pill' style='background:"+ls.color+"'>"+ls.label+"</span><br><small>"+esc(s.license.plan)+" • Expires "+fmtDate(s.license.expiry)+"<br>Max "+s.license.maxProducts+" products</small><br><span class='key' style='font-size:11px'>"+esc(s.license.key)+"</span></td>"+
+ "<td><code>"+esc(s.username)+"</code><br><small>"+(s.resellerId?"🤝 "+esc((DB.resellers.find(r=>r.id===s.resellerId)||{}).name||"Reseller"):"👑 Direct Client")+"<br>⚙️ "+Object.values(s.features).filter(Boolean).length+"/"+Object.keys(FEATURES).length+" features ON</small></td>"+
+ "<td style='white-space:nowrap'><button class='btn small' onclick=\"previewStore('"+s.id+"')\">View</button> "+
+ "<button class='btn small dark' onclick=\"editStore('"+s.id+"')\">Edit</button><br><br>"+
+ "<button class='btn small "+(s.license.status==="Active"?"red":"green")+"' onclick=\"toggleBlock('"+s.id+"')\">"+(s.license.status==="Active"?"Block":"Unblock")+"</button> "+
+ "<button class='btn small ghost' onclick=\"copyClientDetails('"+s.id+"')\">📋 Send Details</button><br><br>"+
+ "<button class='btn small dark' onclick=\"openFeatureControl('"+s.id+"')\">⚙️ Features ON/OFF</button></td></tr>"}).join("")+"</table>";
+}
+function adStores(){document.getElementById("adminBody").innerHTML='<div class="panel"><h3>🏪 Client Stores ('+DB.stores.length+')</h3><p class="sub">Edit design, domain, hosting or license anytime. Changes save in Admin Panel'+(serverMode?" and on your server":"")+'.</p>'+storesTable()+"</div>"}
+function adCreate(){
+ const s=editingStoreId?storeById(editingStoreId):null;
+ document.getElementById("adminBody").innerHTML='<div class="panel"><h3>'+(s?"✏️ Edit Client Store":"➕ Create New Client Store")+'</h3>'+
+ '<p class="sub">Fill client + shop details, select design & theme, create domain + hosting, set license. One click creates everything.</p>'+
+ '<div class="f2"><div><label>Client Name *</label><input class="finput" id="csClient" value="'+esc(s?s.clientName:"")+'" placeholder="e.g. Ramesh Gupta"></div>'+
+ '<div><label>Shop / Store Name *</label><input class="finput" id="csShop" value="'+esc(s?s.shopName:"")+'" placeholder="e.g. Gupta Fashion Store" oninput="updateDomainPreview()"></div></div>'+
+ '<div class="f2"><div><label>Client Mobile / WhatsApp</label><input class="finput" id="csPhone" value="'+esc(s?s.phone:"")+'"></div>'+
+ '<div><label>Client Email</label><input class="finput" id="csEmail" value="'+esc(s?s.email:"")+'"></div></div>'+
+ '<div class="f2"><div><label>Client Login Username *</label><input class="finput" id="csUser" value="'+esc(s?s.username:"")+'" placeholder="e.g. guptafashion"></div>'+
+ '<div><label>Client Login Password *</label><input class="finput" id="csPass" value="'+esc(s?s.password:"")+'" placeholder="Set password for client"></div></div>'+
+ '<h3 style="margin-top:22px">🎨 Select Design & Theme</h3><div class="f2"><div><label>Store Design</label><select class="finput" id="csDesign">'+designOptions(s?s.design:"classic")+'</select></div>'+
+ '<div><label>Colour Theme (24 themes)</label><select class="finput" id="csTheme" onchange="renderDesignPicker()">'+themeOptions(s?s.theme:"red-bold")+'</select></div></div>'+
+ '<div class="designGrid" id="designPicker" style="margin-top:12px"></div>'+
+ '<h3 style="margin-top:22px">🌐 Domain & Hosting</h3><div class="f3">'+
+ '<div><label>Domain Type</label><select class="finput" id="csDomainType" onchange="updateDomainPreview()"><option'+(s&&s.domainType==="Subdomain"?" selected":"")+'>Subdomain</option><option'+(s&&s.domainType==="Custom Domain"?" selected":"")+'>Custom Domain</option></select></div>'+
+ '<div><label>Custom Domain (if selected)</label><input class="finput" id="csCustomDomain" value="'+esc(s&&s.domainType==="Custom Domain"?s.domain:"")+'" placeholder="guptafashion.in" oninput="updateDomainPreview()"></div>'+
+ '<div><label>Hosting Plan</label><select class="finput" id="csHosting"><option'+(s&&s.hostingPlan==="Basic"?" selected":"")+'>Basic</option><option'+(s&&s.hostingPlan==="Pro"?" selected":"")+'>Pro</option><option'+(s&&s.hostingPlan==="Business"?" selected":"")+'>Business</option></select></div></div>'+
+ '<div class="notice ok" id="domainPreview"></div>'+
+ '<h3 style="margin-top:8px">🔑 Set License</h3><div class="f3">'+
+ '<div><label>License Plan</label><select class="finput" id="csPlan" onchange="updateDomainPreview()">'+Object.keys(PLANS).map(p=>'<option'+(s&&s.license.plan===p?" selected":"")+">"+p+"</option>").join("")+'</select></div>'+
+ '<div><label>Max Products</label><input class="finput" id="csMaxProducts" type="number" value="'+(s?s.license.maxProducts:500)+'"></div>'+
+ '<div><label>Max Staff Users</label><input class="finput" id="csMaxStaff" type="number" value="'+(s?s.license.maxStaff:5)+'"></div></div>'+
+ (s?'<p style="margin-top:12px">Current License Key<br><span class="key">'+esc(s.license.key)+'</span> <button class="btn small ghost" onclick="regenKey()">🔄 Generate New Key</button></p>':
+ '<p class="muted" style="margin-top:12px">🔑 License key will be auto-generated and saved in your Admin Panel'+(serverMode?" + server":"")+'.</p>')+
+ '<h3 style="margin-top:22px">🤝 Assign Reseller (optional)</h3><select class="finput" id="csReseller"><option value="">👑 Direct Client (under me)</option>'+
+ DB.resellers.map(r=>'<option value="'+r.id+'"'+(s&&s.resellerId===r.id?" selected":"")+">🤝 "+esc(r.name)+" ("+esc(r.username)+")</option>").join("")+'</select>'+
+ '<h3 style="margin-top:22px">⚙️ Client Features ON / OFF (your full control)</h3><p class="sub">Jo feature OFF karoge, client ke panel aur website me band ho jayega.</p>'+
+ '<div class="f3">'+Object.entries(FEATURES).map(([k,label])=>'<label style="border:1.5px solid var(--border);border-radius:12px;padding:11px;margin:0"><input type="checkbox" class="csFeature" value="'+k+'"'+(!s||s.features[k]?" checked":"")+"> "+label+"</label>").join("")+'</div>'+
+ '<div style="display:flex;gap:9px;margin-top:18px;flex-wrap:wrap"><button class="btn" style="padding:14px 26px" onclick="saveStore()">'+(s?"💾 Save Changes":"🚀 Create Store + Domain + Hosting + License")+'</button>'+
+ (s?'<button class="btn ghost" onclick="editingStoreId=\'\';adminTab=\'stores\';renderAdmin()">Cancel Edit</button>':"")+"</div></div>";
+ renderDesignPicker();updateDomainPreview();
+}
+function renderDesignPicker(){
+ const sel=document.getElementById("csTheme");if(!sel)return;const t=THEMES[sel.value];
+ const cur=document.getElementById("csDesign").value;
+ document.getElementById("designPicker").innerHTML=Object.entries(DESIGNS).map(([k,d])=>
+  '<div class="designCard'+(cur===k?" on":"")+'" onclick="document.getElementById(\'csDesign\').value=\''+k+'\';renderDesignPicker()">'+
+  '<div class="designPrev" style="background:linear-gradient(120deg,'+t.primary+","+t.accent+')"><span>'+d.icon+" "+d.name+"</span><small>"+d.desc+"</small></div>"+
+  '<div class="designBody">'+(cur===k?"✅ Selected":"Select")+'<span class="swatches"><i class="sw" style="background:'+t.primary+'"></i><i class="sw" style="background:'+t.secondary+'"></i><i class="sw" style="background:'+t.accent+'"></i></span></div></div>').join("");
+}
+function updateDomainPreview(){
+ const shop=document.getElementById("csShop");if(!shop)return;
+ const type=document.getElementById("csDomainType").value,custom=document.getElementById("csCustomDomain").value.trim().toLowerCase();
+ const domain=type==="Custom Domain"?(custom||"yourshop.in"):slugify(shop.value)+"."+DB.platform.baseDomain;
+ const plan=document.getElementById("csPlan").value;
+ document.getElementById("domainPreview").innerHTML="🌐 Store will be live at: <b>"+esc(domain)+"</b> &nbsp;|&nbsp; Hosting: <b>"+esc(document.getElementById("csHosting").value)+"</b> &nbsp;|&nbsp; 🔑 License: <b>"+plan+"</b> ("+PLANS[plan].days+" days, "+money(PLANS[plan].price)+")"+
+ (type==="Custom Domain"?"<br><small>Custom domain: client points DNS CNAME to your server, then set Hosting Status Active in Edit. Subdomain works instantly on your server.</small>":"<br><small>Subdomain is created instantly on your server - no extra cost.</small>");
+}
+async function saveStore(){
+ const g=id=>document.getElementById(id).value.trim();
+ const clientName=g("csClient"),shopName=g("csShop"),username=g("csUser"),password=g("csPass");
+ if(!clientName||!shopName||!username)return toast("⚠️ Client name, shop name and client username are required");
+ if(!editingStoreId&&!password)return toast("⚠️ Set client login password");
+ if(DB.stores.some(s=>s.username===username&&s.id!==editingStoreId))return toast("⚠️ This client username already exists");
+ const type=g("csDomainType"),slug=slugify(shopName);
+ const domain=type==="Custom Domain"?(g("csCustomDomain").toLowerCase()||slug+".in"):slug+"."+DB.platform.baseDomain;
+ const plan=g("csPlan");
+ let store=editingStoreId?storeById(editingStoreId):null;
+ const isNew=!store;
+ if(isNew)store=seedStore({products:[prod("Sample Product - Client will edit","General",499,999,50,"🛍️","Client can change photo, price and name from Client Panel")]});
+ Object.assign(store,{clientName,shopName,slug,domain,domainType:type,hostingPlan:g("csHosting"),
+  hostingStatus:type==="Custom Domain"?(store.hostingStatus==="Active"?"Active":"Pending DNS"):"Active",
+  ssl:type==="Custom Domain"?(store.ssl==="Active"?"Active":"Pending"):"Active",
+  design:g("csDesign"),theme:g("csTheme"),username,phone:g("csPhone"),email:g("csEmail"),resellerId:document.getElementById('csReseller').value});
+ store.features={};document.querySelectorAll('.csFeature').forEach(c=>store.features[c.value]=c.checked);
+ if(password)store.password=password;
+ if(isNew||store.license.plan!==plan&&confirm("License plan changed. Start new "+plan+" license from today?")){
+  store.license={key:isNew?makeKey():store.license.key,plan,start:Date.now(),expiry:expiryFor(plan),
+   maxProducts:+g("csMaxProducts")||500,maxStaff:+g("csMaxStaff")||5,status:"Active"};
+ }else{store.license.maxProducts=+g("csMaxProducts")||500;store.license.maxStaff=+g("csMaxStaff")||5}
+ if(isNew)DB.stores.unshift(store);
+ save();await syncStoreToServer(store);editingStoreId="";adminTab="stores";renderAdmin();
+ toast(isNew?"🚀 Store created! License: "+store.license.key:"✅ Store updated");
+ if(isNew)copyClientDetails(store.id,true);
+}
+function editStore(id){editingStoreId=id;adminTab="create";renderAdmin()}
+async function regenKey(){const s=storeById(editingStoreId);if(!s)return;s.license.key=makeKey();save();await syncStoreToServer(s);renderAdmin();toast("🔑 New license key: "+s.license.key)}
+async function toggleBlock(id){const s=storeById(id);s.license.status=s.license.status==="Active"?"Blocked":"Active";save();await syncStoreToServer(s);renderAdmin();
+ toast(s.license.status==="Active"?"✅ License unblocked: "+s.shopName:"⛔ License blocked: "+s.shopName+" - client panel locked")}
+async function renewLicense(id,days){const s=storeById(id);const base=Math.max(Date.now(),s.license.expiry);s.license.expiry=base+days*864e5;s.license.status="Active";
+ if(days>=365)s.license.plan="Yearly";else if(s.license.plan==="Trial")s.license.plan="Monthly";
+ save();await syncStoreToServer(s);renderAdmin();toast("🔑 License renewed till "+fmtDate(s.license.expiry))}
+async function deleteStore(id){const s=storeById(id);if(!confirm("Delete store "+s.shopName+" and its license permanently?"))return;
+ DB.stores=DB.stores.filter(x=>x.id!==id);save();
+ if(serverMode&&adminToken){try{await api("/api/admin/stores/"+id,{method:"DELETE",token:adminToken})}catch(e){toast("⚠️ Server delete failed: "+e.message)}}
+ renderAdmin();toast("Store deleted")}
+function copyClientDetails(id,silent){const s=storeById(id);
+ const txt="🏪 Your Online Store is Ready!\nStore: "+s.shopName+"\n🌐 Website: https://"+s.domain+"\n🎨 Design: "+DESIGNS[s.design].name+" / "+THEMES[s.theme].name+
+ "\n🔑 License: "+s.license.key+" ("+s.license.plan+", valid till "+fmtDate(s.license.expiry)+")"+
+ "\n👤 Client Login Username: "+s.username+(s.password?"\n🔐 Password: "+s.password:"")+
+ "\n\nLogin to Client Panel and add your logo, product photos, banners and prices.";
+ copyText(txt,silent?"📋 Client details copied - paste on WhatsApp to send":"📋 Client details copied");}
+function adLicenses(){
+ document.getElementById("adminBody").innerHTML='<div class="panel"><h3>🔑 All Licenses</h3>'+
+ '<p class="sub">Every license you issued - visible here in Admin Panel'+(serverMode?" and saved on your server":"")+'. Renew, block or delete anytime.</p>'+
+ "<table><tr><th>Store</th><th>License Key</th><th>Plan / Expiry</th><th>Limits</th><th>Status</th><th>Actions</th></tr>"+
+ DB.stores.map(s=>{const ls=licenseState(s);return "<tr><td><b>"+esc(s.shopName)+"</b><br><small>"+esc(s.domain)+"</small></td>"+
+ "<td><span class='key' style='font-size:12px'>"+esc(s.license.key)+"</span> <button class='btn small ghost' onclick=\"copyText('"+esc(s.license.key)+"','🔑 License key copied')\">Copy</button></td>"+
+ "<td><b>"+esc(s.license.plan)+"</b> ("+money(PLANS[s.license.plan].price)+")<br><small>"+fmtDate(s.license.start)+" → "+fmtDate(s.license.expiry)+"</small></td>"+
+ "<td>"+s.products.length+" / "+s.license.maxProducts+" products<br><small>"+s.license.maxStaff+" staff</small></td>"+
+ "<td><span class='pill' style='background:"+ls.color+"'>"+ls.label+"</span></td>"+
+ "<td style='white-space:nowrap'><button class='btn small green' onclick=\"renewLicense('"+s.id+"',30)\">+30 Days</button> "+
+ "<button class='btn small dark' onclick=\"renewLicense('"+s.id+"',365)\">+1 Year</button><br><br>"+
+ "<button class='btn small "+(s.license.status==="Active"?"red":"green")+"' onclick=\"toggleBlock('"+s.id+"')\">"+(s.license.status==="Active"?"Block":"Unblock")+"</button> "+
+ "<button class='btn small ghost' onclick=\"deleteStore('"+s.id+"')\">Delete</button></td></tr>"}).join("")+"</table></div>"+
+ '<div class="panel"><h3>🔍 Verify License Key</h3><p class="sub">Paste any license key to check it'+(serverMode?" on your server":"")+'.</p>'+
+ '<div style="display:flex;gap:9px;flex-wrap:wrap"><input class="finput" id="verifyKey" style="flex:1;min-width:240px" placeholder="SHOP-XXXX-XXXX-XXXX">'+
+ '<button class="btn" onclick="verifyLicense()">Verify</button></div><div id="verifyResult" style="margin-top:12px"></div></div>';
+}
+async function verifyLicense(){
+ const key=document.getElementById("verifyKey").value.trim().toUpperCase();if(!key)return;
+ let result=null;
+ if(serverMode){try{result=await api("/api/license/validate",{method:"POST",body:{key}})}catch(e){result={valid:false,error:e.message}}}
+ if(!result){const s=DB.stores.find(x=>x.license.key===key);
+  result=s?{valid:licenseState(s).ok,store:s.shopName,domain:s.domain,plan:s.license.plan,expiry:s.license.expiry,status:licenseState(s).label}:{valid:false,error:"License key not found"}}
+ document.getElementById("verifyResult").innerHTML=result.valid||result.store?
+  '<div class="notice '+(result.valid?"ok":"bad")+'">'+(result.valid?"✅ Valid License":"⛔ License Not Active")+"<br>Store: <b>"+esc(result.store)+"</b> • "+esc(result.domain)+"<br>Plan: "+esc(result.plan)+" • Expiry: "+fmtDate(result.expiry)+" • Status: "+esc(result.status)+"</div>":
+  '<div class="notice bad">❌ '+esc(result.error||"Invalid license key")+"</div>";
+}
+function adHosting(){
+ document.getElementById("adminBody").innerHTML='<div class="panel"><h3>🌐 Domain & Hosting - All Stores</h3>'+
+ '<p class="sub">Subdomain stores are created instantly on your server. For custom domain, client adds DNS record below, then you mark hosting Active.</p>'+
+ "<table><tr><th>Store</th><th>Domain</th><th>Hosting</th><th>SSL</th><th>DNS Setting (custom domain)</th><th>Action</th></tr>"+
+ DB.stores.map(s=>"<tr><td><b>"+esc(s.shopName)+"</b></td><td>🌐 <b>"+esc(s.domain)+"</b><br><small>"+esc(s.domainType)+"</small></td>"+
+ "<td>"+esc(s.hostingPlan)+"<br><span class='pill' style='background:"+(s.hostingStatus==="Active"?"#16a34a":"#d97706")+"'>"+esc(s.hostingStatus)+"</span></td>"+
+ "<td>"+esc(s.ssl)+"</td><td>"+(s.domainType==="Custom Domain"?"<small>Type: <b>CNAME</b><br>Host: <b>@ / www</b><br>Value: <b>server."+esc(DB.platform.baseDomain)+"</b></small>":"<small>✅ Auto - subdomain on your server</small>")+"</td>"+
+ "<td><button class='btn small "+(s.hostingStatus==="Active"?"ghost":"green")+"' onclick=\"toggleHosting('"+s.id+"')\">"+(s.hostingStatus==="Active"?"Mark Pending":"Mark Active + SSL")+"</button></td></tr>").join("")+"</table></div>"+
+ '<div class="notice warn">ℹ️ Honest note: this panel creates the store, subdomain, hosting record and license on your server. Buying a new custom domain name (like guptafashion.in) is done from a registrar (GoDaddy/Hostinger) - after purchase, point its DNS CNAME to your server as shown above and mark Active. No panel can register a domain free without a registrar account.</div>';
+}
+async function toggleHosting(id){const s=storeById(id);const on=s.hostingStatus!=="Active";s.hostingStatus=on?"Active":"Pending DNS";s.ssl=on?"Active":"Pending";save();await syncStoreToServer(s);renderAdmin();toast(on?"🌐 Hosting + SSL Active: "+s.domain:"Hosting marked pending")}
+function adSettings(){const p=DB.platform;
+ document.getElementById("adminBody").innerHTML='<div class="panel"><h3>⚙️ Platform Settings</h3>'+
+ '<div class="f2"><div><label>Platform Name</label><input class="finput" id="pfName" value="'+esc(p.name)+'"></div>'+
+ '<div><label>Your Base Domain</label><input class="finput" id="pfDomain" value="'+esc(p.baseDomain)+'" placeholder="shopone.in"></div></div>'+
+ '<div class="f2"><div><label>Support WhatsApp</label><input class="finput" id="pfWa" value="'+esc(p.whatsapp)+'" placeholder="919876543210"></div>'+
+ '<div><label>Currency</label><input class="finput" id="pfCur" value="'+esc(p.currency)+'"></div></div>'+
+ '<div class="f2"><div><label>Admin Username</label><input class="finput" id="pfUser" value="'+esc(p.adminUser)+'"></div>'+
+ '<div><label>Admin Password</label><input class="finput" id="pfPass" value="'+esc(p.adminPass)+'"></div></div>'+
+ '<button class="btn" style="margin-top:16px" onclick="savePlatform()">💾 Save Platform Settings</button>'+
+ '<div class="notice warn" style="margin-top:16px">🔐 Security: change admin password before real use. On server, also set ADMIN_USER / ADMIN_PASS in server settings (see Owner Manual).</div></div>'+
+ '<div class="panel"><h3>💾 Full Platform Backup</h3><p class="sub">All stores, licenses, domains and client data in one file.</p>'+
+ '<div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn green" onclick="exportBackup()">⬇️ Download Backup</button>'+
+ '<label class="btn ghost" style="margin:0">⬆️ Restore Backup<input type="file" accept=".json" class="hidden" onchange="importBackup(this)"></label></div></div>';
+}
+async function savePlatform(){const g=id=>document.getElementById(id).value.trim();
+ Object.assign(DB.platform,{name:g("pfName")||"ShopOne Cloud",baseDomain:g("pfDomain")||"shopone.in",whatsapp:g("pfWa"),currency:g("pfCur")||"₹",adminUser:g("pfUser")||"admin",adminPass:g("pfPass")||"admin123"});
+ save();renderHome();
+ if(serverMode&&adminToken){try{await api("/api/admin/settings",{method:"PUT",token:adminToken,body:{username:DB.platform.adminUser,password:DB.platform.adminPass}})}catch(e){toast("⚠️ Server settings: "+e.message)}}
+ toast("✅ Platform settings saved")}
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type:type||"text/plain"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function exportBackup(){download("shopone-cloud-backup.json",JSON.stringify(DB,null,2),"application/json");toast("💾 Backup downloaded")}
+function importBackup(input){const f=input.files[0];if(!f)return;const r=new FileReader();
+ r.onload=async()=>{try{const d=JSON.parse(r.result);if(!d.platform||!d.stores)throw 0;DB=d;save();renderHome();renderAdmin();
+  if(serverMode&&adminToken)for(const s of DB.stores)await syncStoreToServer(s);toast("✅ Backup restored")}catch(e){toast("❌ Invalid backup file")}};
+ r.readAsText(f)}
+</script>
+<script>
+/* ================= CLIENT PANEL ================= */
+function openClientLogin(prefill){
+ if(clientStoreId&&storeById(clientStoreId))return showClient();
+ openModal("<h2>🏪 Client Login</h2><p class='muted' style='margin:6px 0 8px'>Shop owner login - add logo, product photos, banners and manage your store.</p>"+
+ '<label>Username</label><input class="finput" id="clUser" value="'+esc(prefill||"")+'" placeholder="Your username">'+
+ '<label>Password</label><input class="finput" id="clPass" type="password" placeholder="Your password" onkeydown="if(event.key===\'Enter\')clientLogin()">'+
+ '<button class="btn" style="width:100%;margin-top:16px;padding:14px" onclick="clientLogin()">🔐 Login to My Store</button>'+
+ '<button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Cancel</button>');
+}
+async function clientLogin(){
+ const u=document.getElementById("clUser").value.trim(),p=document.getElementById("clPass").value;
+ if(serverMode){
+  try{const r=await api("/api/client/login",{method:"POST",body:{username:u,password:p}});
+   clientToken=r.token;sessionStorage.setItem("sc_client_token",clientToken);
+   const i=DB.stores.findIndex(s=>s.id===r.store.id);
+   if(i>=0)DB.stores[i]=Object.assign({},DB.stores[i],r.store);else DB.stores.unshift(r.store);
+   clientStoreId=r.store.id;save();
+  }catch(e){
+   const local=DB.stores.find(s=>s.username===u&&s.password===p);
+   if(!local)return toast("❌ "+e.message);
+   clientStoreId=local.id;
+  }
+ }else{
+  const s=DB.stores.find(x=>x.username===u&&x.password===p);
+  if(!s)return toast("❌ Wrong username or password");
+  clientStoreId=s.id;
+ }
+ sessionStorage.setItem("sc_client",clientStoreId);closeModal();showClient();toast("🏪 Welcome to your store!");
+}
+function clientLogout(){clientStoreId="";clientToken="";sessionStorage.removeItem("sc_client");sessionStorage.removeItem("sc_client_token");showHome();toast("Client logged out")}
+function myStore(){return storeById(clientStoreId)}
+function showClient(){if(!myStore())return openClientLogin();showOnly("clientView");renderClient()}
+const CTABS=[["dashboard","📊 Dashboard"],["store","🎨 My Store, Logo & Design"],["products","🛍️ Products & Photos"],["extra","🖼️ Banners & Extra"],["orders","📦 Orders"],["bill","🧾 Company & Bill Setting"],["payment","💳 Payment QR & API"],["license","🔑 My License & Domain"]];
+const TAB_FEATURE={products:"products",extra:"banners",orders:"orders",bill:"companyBill",payment:"paymentQR"};
+function renderClient(){
+ const s=myStore();if(!s)return;const ls=licenseState(s);
+ document.getElementById("clientHead").innerHTML='<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">'+
+ (s.logo?'<img class="logoImg" src="'+s.logo+'">':'<div class="logoImg" style="display:flex;align-items:center;justify-content:center;font-size:28px;background:#fff">'+DESIGNS[s.design].icon+"</div>")+
+ "<div style='flex:1'><h2 style='font-size:26px'>"+esc(s.shopName)+"</h2><p class='muted'>🌐 "+esc(s.domain)+" • "+DESIGNS[s.design].name+" • "+THEMES[s.theme].name+"</p></div>"+
+ '<span class="pill" style="background:'+ls.color+'">🔑 '+ls.label+" • "+esc(s.license.plan)+"</span>"+
+ '<button class="btn small" onclick="previewStore(\''+s.id+'\')">👁️ View My Store</button>'+
+ '<button class="btn small dark" onclick="clientLogout()">Logout</button></div>'+
+ (ls.ok?"":'<div class="notice bad">⛔ Your license is '+ls.label+'. Store is locked. Please contact admin to renew. License: <span class="key">'+esc(s.license.key)+"</span></div>");
+ document.getElementById("clientTabs").innerHTML=CTABS.filter(t=>!TAB_FEATURE[t[0]]||s.features[TAB_FEATURE[t[0]]]).map(t=>'<button class="tab'+(clientTab===t[0]?" on":"")+'" onclick="clientTab=\''+t[0]+'\';renderClient()">'+t[1]+"</button>").join("");
+ if(TAB_FEATURE[clientTab]&&!s.features[TAB_FEATURE[clientTab]])clientTab="dashboard";
+ if(!ls.ok&&clientTab!=="license"){document.getElementById("clientBody").innerHTML='<div class="panel"><h3>⛔ License Locked</h3><p class="sub">Renew your license to unlock your store panel.</p><button class="btn" onclick="clientTab=\'license\';renderClient()">🔑 See My License</button></div>';return}
+ ({dashboard:clDashboard,store:clStore,products:clProducts,extra:clExtra,orders:clOrders,bill:clBill,payment:clPayment,license:clLicense}[clientTab]||clDashboard)();
+}
+async function saveClient(msg){save();await syncStoreToServer(myStore());if(msg)toast(msg)}
+function clDashboard(){const s=myStore();
+ const sales=s.orders.filter(o=>o.status!=="Cancelled").reduce((a,o)=>a+o.total,0);
+ document.getElementById("clientBody").innerHTML='<div class="stats">'+
+ '<div class="stat"><span class="e">🛍️</span><b>'+s.products.length+" / "+s.license.maxProducts+'</b><p>Products (license limit)</p></div>'+
+ '<div class="stat"><span class="e">📦</span><b>'+s.orders.length+'</b><p>Orders</p></div>'+
+ '<div class="stat"><span class="e">💰</span><b>'+money(sales)+'</b><p>Total Sales</p></div>'+
+ '<div class="stat"><span class="e">🔑</span><b>'+licenseState(s).days+' days</b><p>License Remaining</p></div></div>'+
+ '<div class="panel"><h3>🚀 Quick Start</h3><p class="sub">1. My Store → upload logo + banner, set phone/WhatsApp. &nbsp; 2. Products → add product photos & prices. &nbsp; 3. Banners & Extra → offers, about, social links. &nbsp; 4. View My Store → share your domain link.</p>'+
+ '<div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn" onclick="clientTab=\'store\';renderClient()">🎨 Set Logo & Design</button>'+
+ '<button class="btn dark" onclick="clientTab=\'products\';renderClient()">📸 Add Product Photo</button>'+
+ '<button class="btn ghost" onclick="copyText(\'https://'+esc(s.domain)+'\',\'🌐 Store link copied\')">📋 Copy Store Link</button></div></div>'+
+ '<div class="panel"><h3>🕘 Recent Orders</h3>'+(s.orders.length?ordersTableClient(s.orders.slice(0,5)):"<p class='muted'>No orders yet.</p>")+"</div>";
+}
+function uploadBox(id,label,current,onchange){
+ return "<label>"+label+'</label><div class="upload">'+(current?'<img src="'+current+'"><br>':"")+
+ '<label class="btn small ghost" style="margin:0">📸 Upload Photo<input type="file" accept="image/*" class="hidden" onchange="'+onchange+'"></label>'+
+ '<p class="muted" style="margin-top:8px">Photo from mobile/gallery - auto resized</p></div>';
+}
+function clStore(){const s=myStore();tmpLogo=s.logo||"";tmpBanner=s.banner||"";
+ document.getElementById("clientBody").innerHTML='<div class="panel"><h3>🎨 My Store - Change Anything</h3>'+
+ '<p class="sub">Logo, banner, design, theme, contact - everything updates on your live store instantly.</p>'+
+ '<div class="f2"><div>'+uploadBox("logo","🏷️ Shop Logo Photo",tmpLogo,"handlePhoto(this,d=>{tmpLogo=d;clStoreKeep()})")+'</div>'+
+ '<div>'+uploadBox("banner","🖼️ Store Banner Photo",tmpBanner,"handlePhoto(this,d=>{tmpBanner=d;clStoreKeep()})")+'</div></div>'+
+ '<div class="f2"><div><label>Shop Name</label><input class="finput" id="myShop" value="'+esc(s.shopName)+'"></div>'+
+ '<div><label>Tagline</label><input class="finput" id="myTag" value="'+esc(s.tagline)+'"></div></div>'+
+ '<label>Top Announcement Bar</label><input class="finput" id="myAnn" value="'+esc(s.announcement)+'">'+
+ '<div class="f2"><div><label>Store Design</label><select class="finput" id="myDesign">'+designOptions(s.design)+'</select></div>'+
+ '<div><label>Colour Theme</label><select class="finput" id="myTheme">'+themeOptions(s.theme)+'</select></div></div>'+
+ '<div class="f2"><div><label>Phone</label><input class="finput" id="myPhone" value="'+esc(s.phone)+'"></div>'+
+ '<div><label>WhatsApp (orders come here)</label><input class="finput" id="myWa" value="'+esc(s.whatsappStore)+'" placeholder="919876543210"></div></div>'+
+ '<div class="f2"><div><label>Email</label><input class="finput" id="myEmail" value="'+esc(s.email)+'"></div>'+
+ '<div><label>Shop Address</label><input class="finput" id="myAddr" value="'+esc(s.address)+'"></div></div>'+
+ '<label>About My Shop</label><textarea class="finput" id="myAbout" rows="3">'+esc(s.about)+'</textarea>'+
+ '<button class="btn" style="margin-top:16px;padding:14px 26px" onclick="saveMyStore()">💾 Save & Publish to My Store</button></div>';
+}
+function clStoreKeep(){const s=myStore();s.logo=tmpLogo;s.banner=tmpBanner;save();renderClient()}
+async function saveMyStore(){const s=myStore(),g=id=>document.getElementById(id).value.trim();
+ Object.assign(s,{logo:tmpLogo,banner:tmpBanner,shopName:g("myShop")||s.shopName,tagline:g("myTag"),announcement:g("myAnn"),
+ design:g("myDesign"),theme:g("myTheme"),phone:g("myPhone"),whatsappStore:g("myWa"),email:g("myEmail"),address:g("myAddr"),about:g("myAbout")});
+ await saveClient("✅ Store published - logo, design & details updated!");renderClient()}
+function clProducts(){const s=myStore();tmpProductImg="";
+ document.getElementById("clientBody").innerHTML='<div class="panel"><h3>➕ Add Product with Photo</h3>'+
+ '<p class="sub">License limit: '+s.products.length+" / "+s.license.maxProducts+" products.</p>"+
+ '<input type="hidden" id="cpId"><div class="f2"><div>'+
+ uploadBox("pimg","📸 Product Photo",tmpProductImg,"handlePhoto(this,d=>{tmpProductImg=d;document.querySelector('#clientBody .upload').innerHTML='<img src='+d+'><br><b>✅ Photo ready</b>'})")+
+ '</div><div><label>Product Name *</label><input class="finput" id="cpName">'+
+ '<label>Category</label><input class="finput" id="cpCat" placeholder="Fashion / Grocery / Electronics">'+
+ '<div class="f2"><div><label>Selling Price *</label><input class="finput" id="cpPrice" type="number"></div>'+
+ '<div><label>MRP</label><input class="finput" id="cpMrp" type="number"></div></div>'+
+ '<div class="f2"><div><label>Stock</label><input class="finput" id="cpStock" type="number" value="50"></div>'+
+ '<div><label>Emoji (if no photo)</label><input class="finput" id="cpEmoji" value="🛍️"></div></div></div></div>'+
+ '<label>Description</label><textarea class="finput" id="cpDesc" rows="2"></textarea>'+
+ '<label>Or Product Photo URL</label><input class="finput" id="cpImgUrl" placeholder="https://...">'+
+ '<div style="display:flex;gap:9px;margin-top:14px"><button class="btn" onclick="saveClientProduct()">💾 Save Product</button>'+
+ '<button class="btn ghost" onclick="renderClient()">Clear</button></div></div>'+
+ '<div class="panel"><h3>🛍️ My Products ('+s.products.length+')</h3><div class="pgrid">'+
+ s.products.map(p=>'<div class="pcard"><div class="pimg">'+(p.img?'<img src="'+p.img+'">':esc(p.emoji))+'</div><div class="pbody"><b>'+esc(p.name)+'</b><div class="muted">'+esc(p.cat)+' • Stock '+p.stock+'</div>'+
+ '<div class="price">'+money(p.price)+'<span class="mrp">'+money(p.mrp)+'</span></div>'+
+ '<div style="display:flex;gap:7px;margin-top:10px"><button class="btn small dark" onclick="editClientProduct(\''+p.id+'\')">Edit</button>'+
+ '<button class="btn small red" onclick="deleteClientProduct(\''+p.id+'\')">Delete</button></div></div></div>').join("")+"</div></div>";
+}
+async function saveClientProduct(){const s=myStore(),g=id=>document.getElementById(id).value.trim();
+ const id=g("cpId"),name=g("cpName"),price=+g("cpPrice");
+ if(!name||!price)return toast("⚠️ Product name and price required");
+ if(!id&&s.products.length>=s.license.maxProducts)return toast("⛔ License product limit reached ("+s.license.maxProducts+"). Ask admin to upgrade.");
+ const data={name,cat:g("cpCat")||"General",price,mrp:+g("cpMrp")||price,stock:+g("cpStock")||0,emoji:g("cpEmoji")||"🛍️",
+  img:tmpProductImg||g("cpImgUrl"),desc:g("cpDesc")};
+ if(id){const p=s.products.find(x=>x.id===id);if(!data.img)data.img=p.img;Object.assign(p,data);toast("✅ Product updated")}
+ else{s.products.unshift(Object.assign({id:"p"+Date.now()},data));toast("✅ Product live on your store!")}
+ await saveClient();renderClient()}
+function editClientProduct(id){const s=myStore(),p=s.products.find(x=>x.id===id);clientTab="products";renderClient();
+ const set=(k,v)=>document.getElementById(k).value=v;
+ set("cpId",p.id);set("cpName",p.name);set("cpCat",p.cat);set("cpPrice",p.price);set("cpMrp",p.mrp);set("cpStock",p.stock);set("cpEmoji",p.emoji);set("cpDesc",p.desc);set("cpImgUrl",p.img&&p.img.startsWith("http")?p.img:"");
+ tmpProductImg=p.img&&p.img.startsWith("data:")?p.img:"";window.scrollTo({top:0,behavior:"smooth"});toast("✏️ Editing: "+p.name)}
+async function deleteClientProduct(id){const s=myStore();if(!confirm("Delete this product?"))return;
+ s.products=s.products.filter(p=>p.id!==id);await saveClient("Product deleted");renderClient()}
+function clExtra(){const s=myStore();tmpExtraImg="";
+ document.getElementById("clientBody").innerHTML='<div class="panel"><h3>🖼️ Extra Banners / Offers</h3>'+
+ '<p class="sub">Add sale banners, festival offers, new arrival posters - anything extra. They show on your store home page.</p>'+
+ '<div class="f2"><div>'+uploadBox("extra","🖼️ Banner Photo",tmpExtraImg,"handlePhoto(this,d=>{tmpExtraImg=d;document.querySelector('#clientBody .upload').innerHTML='<img src='+d+'><br><b>✅ Banner ready</b>'})")+'</div>'+
+ '<div><label>Banner Title</label><input class="finput" id="exTitle" placeholder="e.g. Diwali Sale - 50% OFF">'+
+ '<label>Banner Text</label><input class="finput" id="exText" placeholder="Offer details">'+
+ '<button class="btn" style="margin-top:14px" onclick="addExtraBanner()">➕ Add Banner to Store</button></div></div>'+
+ (s.banners.length?'<div class="grid" style="margin-top:16px">'+s.banners.map((b,i)=>'<div class="card">'+(b.img?'<img src="'+b.img+'" style="width:100%;height:140px;object-fit:cover;border-radius:12px">':"")+
+  "<b style='display:block;margin-top:10px'>"+esc(b.title)+"</b><p class='muted'>"+esc(b.text)+"</p>"+
+  '<button class="btn small red" style="margin-top:10px" onclick="deleteExtraBanner('+i+')">Delete</button></div>').join("")+"</div>":"<p class='muted' style='margin-top:12px'>No extra banners yet.</p>")+"</div>"+
+ '<div class="panel"><h3>🔗 Social Links & Extra Info</h3>'+
+ '<div class="f3"><div><label>Instagram</label><input class="finput" id="soInsta" value="'+esc(s.social.instagram)+'"></div>'+
+ '<div><label>Facebook</label><input class="finput" id="soFb" value="'+esc(s.social.facebook)+'"></div>'+
+ '<div><label>YouTube</label><input class="finput" id="soYt" value="'+esc(s.social.youtube)+'"></div></div>'+
+ '<button class="btn" style="margin-top:14px" onclick="saveSocial()">💾 Save Social Links</button></div>';
+}
+async function addExtraBanner(){const s=myStore();
+ const title=document.getElementById("exTitle").value.trim(),text=document.getElementById("exText").value.trim();
+ if(!title&&!tmpExtraImg)return toast("⚠️ Add banner photo or title");
+ s.banners.unshift({title:title||"Special Offer",text,img:tmpExtraImg});await saveClient("🖼️ Banner live on your store!");renderClient()}
+async function deleteExtraBanner(i){myStore().banners.splice(i,1);await saveClient("Banner deleted");renderClient()}
+async function saveSocial(){const s=myStore();s.social={instagram:document.getElementById("soInsta").value.trim(),facebook:document.getElementById("soFb").value.trim(),youtube:document.getElementById("soYt").value.trim()};
+ await saveClient("✅ Social links saved");renderClient()}
+function ordersTableClient(list){
+ return "<table><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr>"+
+ list.map(o=>"<tr><td><b>"+esc(o.id)+"</b><br><small>"+fmtDate(o.date)+"</small></td><td>"+esc(o.name)+"<br><small>"+esc(o.phone)+"</small></td><td>"+esc(o.items)+"</td><td><b>"+money(o.total)+"</b><br><small>"+esc(o.pay)+"</small></td>"+
+ "<td><select class='finput' style='padding:8px' onchange=\"setClientOrderStatus('"+o.id+"',this.value)\">"+
+ ["Pending","Confirmed","Shipped","Out for Delivery","Delivered","Cancelled"].map(x=>"<option"+(o.status===x?" selected":"")+">"+x+"</option>").join("")+"</select></td></tr>").join("")+"</table>";
+}
+function clOrders(){const s=myStore();document.getElementById("clientBody").innerHTML='<div class="panel"><h3>📦 My Orders ('+s.orders.length+')</h3>'+
+ (s.orders.length?ordersTableClient(s.orders):"<p class='muted'>No orders yet. Share your store link: <b>https://"+esc(s.domain)+"</b></p>")+"</div>"}
+async function setClientOrderStatus(id,status){const o=myStore().orders.find(x=>x.id===id);if(o){o.status=status;await saveClient("✅ Order "+id+" → "+status)}}
+function clLicense(){const s=myStore(),ls=licenseState(s);
+ const wa=DB.platform.whatsapp?'<a class="btn green" target="_blank" href="https://wa.me/'+DB.platform.whatsapp.replace(/\D/g,"")+"?text="+encodeURIComponent("Hello, I want to renew license for "+s.shopName+" ("+s.license.key+")")+'">💬 Renew on WhatsApp</a>':"";
+ document.getElementById("clientBody").innerHTML='<div class="panel"><h3>🔑 My License, Domain & Hosting</h3>'+
+ '<div class="notice '+(ls.ok?"ok":"bad")+'">License Status: <b>'+ls.label+'</b> • Plan: <b>'+esc(s.license.plan)+'</b> • Valid till <b>'+fmtDate(s.license.expiry)+'</b> ('+ls.days+' days left)</div>'+
+ '<p>License Key<br><span class="key">'+esc(s.license.key)+'</span> <button class="btn small ghost" onclick="copyText(\''+esc(s.license.key)+'\',\'🔑 License copied\')">Copy</button></p>'+
+ '<div class="f2" style="margin-top:14px"><div class="card"><b>🌐 Domain</b><p class="muted">'+esc(s.domain)+"<br>"+esc(s.domainType)+'</p></div>'+
+ '<div class="card"><b>🖥️ Hosting</b><p class="muted">'+esc(s.hostingPlan)+" Plan • "+esc(s.hostingStatus)+"<br>SSL: "+esc(s.ssl)+'</p></div>'+
+ '<div class="card"><b>🛍️ Product Limit</b><p class="muted">'+s.products.length+" / "+s.license.maxProducts+" products</p></div>"+
+ '<div class="card"><b>👥 Staff Limit</b><p class="muted">'+s.license.maxStaff+" staff users</p></div></div>"+
+ '<p class="muted" style="margin:14px 0">License, domain and hosting are controlled by admin. To upgrade plan, increase products or renew, contact admin.</p>'+wa+"</div>";
+}
+</script>
+<script>
+/* ================= CLIENT STORE PREVIEW (customer view) ================= */
+function previewStore(id){
+ const s=storeById(id);if(!s)return;const t=THEMES[s.theme],ls=licenseState(s);previewCart={};
+ showOnly("previewView");
+ if(!ls.ok){document.getElementById("previewBody").innerHTML='<div class="panel" style="text-align:center;padding:50px 20px"><div style="font-size:70px">⛔</div><h2>'+esc(s.shopName)+' is Temporarily Closed</h2><p class="muted" style="margin:10px 0">License '+ls.label+'. Please contact the store owner.</p><button class="btn ghost" onclick="showHome()">← Back</button></div>';return}
+ document.getElementById("previewBody").innerHTML=
+ '<div style="background:'+t.secondary+';color:#fff;text-align:center;padding:9px;border-radius:12px;font-weight:700;font-size:13px">'+esc(s.announcement)+"</div>"+
+ '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:16px 0">'+
+ (s.logo?'<img class="logoImg" src="'+s.logo+'" style="width:64px;height:64px">':'<div class="logoImg" style="width:64px;height:64px;display:flex;align-items:center;justify-content:center;font-size:34px;background:#fff">'+DESIGNS[s.design].icon+"</div>")+
+ "<div style='flex:1'><h2 style='font-size:30px;color:"+t.primary+"'>"+esc(s.shopName)+"</h2><p class='muted'>"+esc(s.tagline)+" • 🌐 "+esc(s.domain)+"</p></div>"+
+ '<button class="btn small" style="background:'+t.primary+'" onclick="previewCheckout(\''+s.id+'\')">🛒 Cart (<span id="pvCartCount">0</span>) Checkout</button>'+
+ '<button class="btn small ghost" onclick="showHome()">← Platform Home</button></div>'+
+ (s.banner?'<img class="bannerImg" src="'+s.banner+'">':
+ '<div style="background:linear-gradient(120deg,'+t.primary+","+t.accent+');color:#fff;border-radius:18px;padding:30px"><h2 style="font-size:32px">Welcome to '+esc(s.shopName)+' 🎉</h2><p style="margin-top:8px">'+esc(s.about)+"</p></div>")+
+ (s.banners.length?'<div class="grid" style="margin-top:16px">'+s.banners.map(b=>'<div class="card" style="padding:0;overflow:hidden">'+(b.img?'<img src="'+b.img+'" style="width:100%;height:150px;object-fit:cover">':"")+'<div style="padding:14px"><b>'+esc(b.title)+'</b><p class="muted">'+esc(b.text)+"</p></div></div>").join("")+"</div>":"")+
+ '<h2 class="sec">Shop <span style="color:'+t.primary+'">Products</span></h2><div class="pgrid">'+
+ (s.products.length?s.products.map(p=>'<div class="pcard"><div class="pimg">'+(p.img?'<img src="'+p.img+'">':esc(p.emoji))+'</div><div class="pbody"><div class="muted" style="font-size:12px;font-weight:800;color:'+t.primary+'">'+esc(p.cat).toUpperCase()+'</div><b>'+esc(p.name)+'</b><p class="muted" style="font-size:13px">'+esc(p.desc)+'</p>'+
+ '<div class="price">'+money(p.price)+'<span class="mrp">'+money(p.mrp)+'</span></div><div style="font-size:12px;font-weight:700;color:'+(p.stock?"#16a34a":"#dc2626")+'">'+(p.stock?"✅ In Stock ("+p.stock+")":"❌ Out of Stock")+"</div>"+
+ '<button class="btn small" style="background:'+t.primary+';width:100%;margin-top:10px" '+(p.stock?"":"disabled style=opacity:.45")+' onclick="previewAdd(\''+p.id+'\')">🛒 Add to Cart</button></div></div>').join("")
+ :"<p class='muted'>No products yet. Client will add products from Client Panel.</p>")+"</div>"+
+ '<div class="panel" style="margin-top:22px"><h3>About '+esc(s.shopName)+'</h3><p class="muted">'+esc(s.about)+"</p>"+
+ '<p class="muted" style="margin-top:8px">'+(s.phone?"📞 "+esc(s.phone)+" &nbsp; ":"")+(s.whatsappStore?"💬 WhatsApp: "+esc(s.whatsappStore)+" &nbsp; ":"")+(s.address?"📍 "+esc(s.address):"")+"</p>"+
+ '<p class="muted">'+[s.social.instagram,s.social.facebook,s.social.youtube].filter(Boolean).map(esc).join(" • ")+"</p></div>";
+}
+function previewAdd(pid){previewCart[pid]=(previewCart[pid]||0)+1;
+ document.getElementById("pvCartCount").textContent=Object.values(previewCart).reduce((a,b)=>a+b,0);toast("🛒 Added to cart")}
+async function previewCheckout(storeId){
+ const s=storeById(storeId);const items=Object.entries(previewCart).map(([pid,qty])=>({p:s.products.find(x=>x.id===pid),qty})).filter(x=>x.p);
+ if(!items.length)return toast("🛒 Cart is empty - add a product first");
+ const total=items.reduce((a,x)=>a+x.p.price*x.qty,0);
+ const lines=items.map(x=>x.p.name+" × "+x.qty+" = "+money(x.p.price*x.qty)).join("\n");
+ if(s.whatsappStore){
+  window.open("https://wa.me/"+s.whatsappStore.replace(/\D/g,"")+"?text="+encodeURIComponent("Hello "+s.shopName+", I want to order:\n"+lines+"\nTotal: "+money(total)),"_blank");
+ }else{
+  const order={id:"ORD"+Date.now().toString().slice(-6),date:Date.now(),name:"Website Customer",phone:"",total,pay:"COD",status:"Pending",items:items.map(x=>x.p.name+" × "+x.qty).join(", ")};
+  s.orders.unshift(order);items.forEach(x=>x.p.stock=Math.max(0,x.p.stock-x.qty));save();await syncStoreToServer(s);
+  toast("🎉 Order placed! Order ID "+order.id+" • Total "+money(total));previewStore(storeId);
+ }
+}
+/* ================= INIT ================= */
+(async function init(){
+ renderHome();await checkServer();renderHome();
+ const m=location.pathname.match(/\/store\/([a-z0-9-]+)/i);
+ if(m){
+  let s=DB.stores.find(x=>x.slug===m[1].toLowerCase());
+  if(!s&&serverMode){try{const r=await api("/api/store/"+m[1]);if(r.store){DB.stores.unshift(r.store);save();s=r.store}}catch(e){}}
+  if(s)previewStore(s.id);
+ }else if(serverMode&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){
+  try{const r=await api('/api/store-by-host');if(r.store){const i=DB.stores.findIndex(x=>x.id===r.store.id);
+   if(i>=0)DB.stores[i]=Object.assign({},DB.stores[i],r.store);else DB.stores.unshift(r.store);save();previewStore(r.store.id)}}catch(e){}
+ }
+})();
+</script>
+<script>
+/* ================= V2: RESELLER + FEATURE CONTROL + BILL + PAYMENT API ================= */
+function featureCheckboxes(cls,store){return '<div class="f3">'+Object.entries(FEATURES).map(([k,label])=>
+ '<label style="border:1.5px solid var(--border);border-radius:12px;padding:11px;margin:0"><input type="checkbox" class="'+cls+'" value="'+k+'"'+(!store||store.features[k]?" checked":"")+"> "+label+"</label>").join("")+"</div>"}
+function readFeatures(cls){const f={};document.querySelectorAll("."+cls).forEach(c=>f[c.value]=c.checked);return f}
+function openFeatureControl(id){const s=storeById(id);
+ openModal("<h2>⚙️ Features ON/OFF</h2><p class='muted' style='margin:6px 0 12px'><b>"+esc(s.shopName)+"</b> ("+esc(s.domain)+")<br>Jo OFF karoge, client panel + website me band ho jayega. Sirf aap (Super Admin) control kar sakte ho.</p>"+
+ featureCheckboxes("fcFeature",s)+
+ '<button class="btn" style="width:100%;margin-top:16px;padding:14px" onclick="saveFeatureControl(\''+id+'\')">💾 Save Feature Setting</button>'+
+ '<button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Cancel</button>')}
+async function saveFeatureControl(id){const s=storeById(id);s.features=readFeatures("fcFeature");save();await syncStoreToServer(s);closeModal();renderAdmin();
+ toast("⚙️ Features updated for "+s.shopName+" - "+Object.values(s.features).filter(Boolean).length+" ON")}
+/* ---- Super Admin: Resellers ---- */
+function adResellers(){
+ document.getElementById("adminBody").innerHTML='<div class="panel"><h3>➕ Create Reseller Login</h3>'+
+ '<p class="sub">Reseller apne clients ke liye store banayega, theme/design select karega, domain par live karega. Aapke paas sab websites ka full control rahega.</p>'+
+ '<input type="hidden" id="rsEditId"><div class="f2"><div><label>Reseller Name *</label><input class="finput" id="rsName"></div>'+
+ '<div><label>Mobile</label><input class="finput" id="rsPhone"></div></div>'+
+ '<div class="f2"><div><label>Reseller Username *</label><input class="finput" id="rsUser"></div>'+
+ '<div><label>Reseller Password *</label><input class="finput" id="rsPass"></div></div>'+
+ '<div class="f3"><div><label>Max Client Stores (Quota)</label><input class="finput" id="rsQuota" type="number" value="10"></div>'+
+ '<div><label>Commission %</label><input class="finput" id="rsComm" type="number" value="30"></div>'+
+ '<div><label>Email</label><input class="finput" id="rsEmail"></div></div>'+
+ '<button class="btn" style="margin-top:14px" onclick="saveReseller()">🤝 Save Reseller</button></div>'+
+ '<div class="panel"><h3>🤝 All Resellers ('+DB.resellers.length+')</h3><table><tr><th>Reseller</th><th>Login</th><th>Clients</th><th>Commission</th><th>Status</th><th>Actions</th></tr>'+
+ DB.resellers.map(r=>{const mine=DB.stores.filter(s=>s.resellerId===r.id);
+  const value=mine.reduce((a,s)=>a+PLANS[s.license.plan].price,0);
+  return "<tr><td><b>"+esc(r.name)+"</b><br><small>"+esc(r.phone)+" • "+esc(r.email)+"</small></td><td><code>"+esc(r.username)+"</code></td>"+
+  "<td>"+mine.length+" / "+r.quota+" stores</td><td>"+r.commission+"%<br><small>Earned: "+money(Math.round(value*r.commission/100))+"</small></td>"+
+  "<td><span class='pill' style='background:"+(r.status==="Active"?"#16a34a":"#dc2626")+"'>"+esc(r.status)+"</span></td>"+
+  "<td style='white-space:nowrap'><button class='btn small dark' onclick=\"editReseller('"+r.id+"')\">Edit</button> "+
+  "<button class='btn small "+(r.status==="Active"?"red":"green")+"' onclick=\"toggleReseller('"+r.id+"')\">"+(r.status==="Active"?"Block":"Unblock")+"</button> "+
+  "<button class='btn small ghost' onclick=\"copyText('🤝 Reseller Login\\nUsername: "+esc(r.username)+(r.password?"\\nPassword: "+esc(r.password):"")+"','📋 Reseller login copied')\">📋 Send Login</button></td></tr>"}).join("")+"</table></div>";
+}
+async function syncReseller(r){if(serverMode&&adminToken){try{await api("/api/admin/resellers",{method:"POST",token:adminToken,body:{reseller:r}})}catch(e){toast("⚠️ Server sync: "+e.message)}}}
+async function saveReseller(){const g=id=>document.getElementById(id).value.trim();
+ const id=g("rsEditId"),name=g("rsName"),username=g("rsUser"),password=g("rsPass");
+ if(!name||!username||(!id&&!password))return toast("⚠️ Reseller name, username, password required");
+ if(DB.resellers.some(r=>r.username===username&&r.id!==id))return toast("⚠️ Username already exists");
+ let r=id?DB.resellers.find(x=>x.id===id):{id:"r"+Date.now(),status:"Active"};
+ Object.assign(r,{name,username,phone:g("rsPhone"),email:g("rsEmail"),quota:+g("rsQuota")||10,commission:+g("rsComm")||0});
+ if(password)r.password=password;
+ if(!id)DB.resellers.unshift(r);
+ save();await syncReseller(r);renderAdmin();toast("🤝 Reseller saved: "+name+" ("+username+")")}
+function editReseller(id){const r=DB.resellers.find(x=>x.id===id);adminTab="resellers";renderAdmin();
+ const set=(k,v)=>document.getElementById(k).value=v;
+ set("rsEditId",r.id);set("rsName",r.name);set("rsPhone",r.phone);set("rsUser",r.username);set("rsPass",r.password||"");set("rsQuota",r.quota);set("rsComm",r.commission);set("rsEmail",r.email);
+ window.scrollTo({top:0,behavior:"smooth"})}
+async function toggleReseller(id){const r=DB.resellers.find(x=>x.id===id);r.status=r.status==="Active"?"Blocked":"Active";save();await syncReseller(r);renderAdmin();
+ toast(r.status==="Active"?"✅ Reseller unblocked":"⛔ Reseller blocked - login band")}
+/* ---- Reseller Panel ---- */
+function myReseller(){return DB.resellers.find(r=>r.id===resellerId)}
+function openResellerLogin(){
+ if(resellerId&&myReseller())return showReseller();
+ openModal("<h2>🤝 Reseller Login</h2><p class='muted' style='margin:6px 0 8px'>Apne clients ke store banao, theme select karo, domain par live karo.</p>"+
+ '<label>Username</label><input class="finput" id="reUser" placeholder="Reseller username">'+
+ '<label>Password</label><input class="finput" id="rePass" type="password" onkeydown="if(event.key===\'Enter\')resellerLogin()">'+
+ '<button class="btn" style="width:100%;margin-top:16px;padding:14px" onclick="resellerLogin()">🔐 Login to Reseller Panel</button>'+
+ '<button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Cancel</button>')}
+async function resellerLogin(){
+ const u=document.getElementById("reUser").value.trim(),p=document.getElementById("rePass").value;
+ if(serverMode){
+  try{const r=await api("/api/reseller/login",{method:"POST",body:{username:u,password:p}});
+   resellerToken=r.token;sessionStorage.setItem("sc_reseller_token",resellerToken);
+   const i=DB.resellers.findIndex(x=>x.id===r.reseller.id);
+   if(i>=0)DB.resellers[i]=Object.assign({},DB.resellers[i],r.reseller);else DB.resellers.unshift(r.reseller);
+   resellerId=r.reseller.id;
+   (r.stores||[]).forEach(st=>{const j=DB.stores.findIndex(x=>x.id===st.id);
+    if(j>=0)DB.stores[j]=Object.assign({},DB.stores[j],st);else DB.stores.unshift(st)});
+   normalizeDB();save();
+  }catch(e){
+   const local=DB.resellers.find(x=>x.username===u&&x.password===p&&x.status==="Active");
+   if(!local)return toast("❌ "+e.message);resellerId=local.id;
+  }
+ }else{
+  const r=DB.resellers.find(x=>x.username===u&&x.password===p);
+  if(!r)return toast("❌ Wrong reseller username or password");
+  if(r.status!=="Active")return toast("⛔ Reseller account blocked. Admin se sampark karein.");
+  resellerId=r.id;
+ }
+ sessionStorage.setItem("sc_reseller",resellerId);closeModal();showReseller();toast("🤝 Welcome Reseller!")}
+function resellerLogout(){resellerId="";resellerToken="";sessionStorage.removeItem("sc_reseller");sessionStorage.removeItem("sc_reseller_token");showHome();toast("Reseller logged out")}
+function showReseller(){if(!myReseller())return openResellerLogin();showOnly("resellerView");renderReseller()}
+const RTABS=[["dashboard","📊 Dashboard"],["create","➕ Create Client Website"],["clients","🏪 My Clients"],["licenses","🔑 Licenses & Commission"]];
+function renderReseller(){const r=myReseller();if(!r)return;
+ document.getElementById("resellerHead").innerHTML='<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1"><h2 style="font-size:26px">🤝 '+esc(r.name)+'</h2><p class="muted">Reseller Panel • Quota: '+DB.stores.filter(s=>s.resellerId===r.id).length+" / "+r.quota+" clients • Commission "+r.commission+'%</p></div>'+
+ '<button class="btn small dark" onclick="resellerLogout()">Logout</button></div>';
+ document.getElementById("resellerTabs").innerHTML=RTABS.map(t=>'<button class="tab'+(resellerTab===t[0]?" on":"")+'" onclick="resellerTab=\''+t[0]+'\';renderReseller()">'+t[1]+"</button>").join("");
+ ({dashboard:reDashboard,create:reCreate,clients:reClients,licenses:reLicenses}[resellerTab]||reDashboard)()}
+function reMine(){return DB.stores.filter(s=>s.resellerId===resellerId)}
+function reDashboard(){const r=myReseller(),mine=reMine();
+ const value=mine.reduce((a,s)=>a+PLANS[s.license.plan].price,0);
+ document.getElementById("resellerBody").innerHTML='<div class="stats">'+
+ '<div class="stat"><span class="e">🏪</span><b>'+mine.length+" / "+r.quota+'</b><p>My Client Stores</p></div>'+
+ '<div class="stat"><span class="e">🔑</span><b>'+mine.filter(s=>licenseState(s).ok).length+'</b><p>Active Licenses</p></div>'+
+ '<div class="stat"><span class="e">💰</span><b>'+money(Math.round(value*r.commission/100))+'</b><p>My Commission ('+r.commission+'%)</p></div>'+
+ '<div class="stat"><span class="e">🌐</span><b>'+mine.filter(s=>s.hostingStatus==="Active").length+'</b><p>Live on Domain + SSL</p></div></div>'+
+ '<div class="panel"><h3>🚀 Kaam Kaise Karein</h3><p class="sub">1. Create Client Website - client ka user ID/password banao. 2. Design + theme select karo (14 designs, 24 themes). 3. Domain set karo - subdomain turant live, custom domain DNS ke baad SSL ke saath live. 4. License plan set karo. 5. Client ko login bhejo - woh apna logo, product, bill, UPI QR sab khud dalega.</p>'+
+ '<button class="btn" onclick="resellerTab=\'create\';renderReseller()">➕ Create Client Website</button></div>'+
+ '<div class="panel"><h3>🏪 My Recent Clients</h3>'+reClientsTable(mine.slice(0,5))+"</div>"}
+function reClientsTable(list){
+ if(!list.length)return "<p class='muted'>Abhi koi client nahi. Pehla client website banao.</p>";
+ return "<table><tr><th>Client Website</th><th>Design / Theme</th><th>Domain / SSL</th><th>License</th><th>Actions</th></tr>"+
+ list.map(s=>{const ls=licenseState(s),t=THEMES[s.theme];return "<tr><td><b>"+esc(s.shopName)+"</b><br><small>"+esc(s.clientName)+" • Login: <code>"+esc(s.username)+"</code></small></td>"+
+ "<td>"+DESIGNS[s.design].icon+" "+DESIGNS[s.design].name+"<br><span class='pill' style='background:"+t.primary+"'>🎨 "+t.name+"</span></td>"+
+ "<td>🌐 <b>"+esc(s.domain)+"</b><br><small>"+esc(s.hostingStatus)+" • SSL: "+esc(s.ssl)+"</small></td>"+
+ "<td><span class='pill' style='background:"+ls.color+"'>"+ls.label+"</span><br><small>"+esc(s.license.plan)+" • "+fmtDate(s.license.expiry)+"</small></td>"+
+ "<td style='white-space:nowrap'><button class='btn small' onclick=\"previewStore('"+s.id+"')\">View</button> "+
+ "<button class='btn small dark' onclick=\"editResellerStore('"+s.id+"')\">Edit</button><br><br>"+
+ "<button class='btn small "+(s.hostingStatus==="Active"?"ghost":"green")+"' onclick=\"reToggleLive('"+s.id+"')\">"+(s.hostingStatus==="Active"?"Live ✅":"Go Live + SSL")+"</button> "+
+ "<button class='btn small ghost' onclick=\"copyClientDetails('"+s.id+"')\">📋 Send Login</button></td></tr>"}).join("")+"</table>"}
+function reClients(){document.getElementById("resellerBody").innerHTML='<div class="panel"><h3>🏪 My Clients ('+reMine().length+')</h3>'+reClientsTable(reMine())+"</div>"}
+function reLicenses(){const r=myReseller(),mine=reMine();
+ document.getElementById("resellerBody").innerHTML='<div class="panel"><h3>🔑 Licenses & Commission</h3><table><tr><th>Client</th><th>License Key</th><th>Plan</th><th>Expiry</th><th>Commission</th><th>Action</th></tr>'+
+ mine.map(s=>{const ls=licenseState(s);return "<tr><td><b>"+esc(s.shopName)+"</b></td><td><span class='key' style='font-size:11px'>"+esc(s.license.key)+"</span></td>"+
+ "<td>"+esc(s.license.plan)+" ("+money(PLANS[s.license.plan].price)+")</td><td>"+fmtDate(s.license.expiry)+"<br><span class='pill' style='background:"+ls.color+"'>"+ls.label+"</span></td>"+
+ "<td>"+money(Math.round(PLANS[s.license.plan].price*r.commission/100))+"</td>"+
+ "<td><button class='btn small green' onclick=\"reRenew('"+s.id+"')\">Renew +30 Days</button></td></tr>"}).join("")+"</table></div>"}
+async function reRenew(id){const s=storeById(id);s.license.expiry=Math.max(Date.now(),s.license.expiry)+30*864e5;s.license.status="Active";save();await syncStoreToServer(s);renderReseller();toast("🔑 License renewed till "+fmtDate(s.license.expiry))}
+async function reToggleLive(id){const s=storeById(id);const on=s.hostingStatus!=="Active";s.hostingStatus=on?"Active":"Pending DNS";s.ssl=on?"Active":"Pending";save();await syncStoreToServer(s);renderReseller();
+ toast(on?"🌐 Live with SSL: https://"+s.domain:"Domain marked pending")}
+function reCreate(){
+ const s=editingResellerStoreId?storeById(editingResellerStoreId):null;
+ document.getElementById("resellerBody").innerHTML='<div class="panel"><h3>'+(s?"✏️ Edit Client Website":"➕ Create Client Website")+'</h3>'+
+ '<p class="sub">Client ka user ID/password banao, design/theme select karo, domain par live karo, license set karo.</p>'+
+ '<div class="f2"><div><label>Client Name *</label><input class="finput" id="rcClient" value="'+esc(s?s.clientName:"")+'"></div>'+
+ '<div><label>Shop / Website Name *</label><input class="finput" id="rcShop" value="'+esc(s?s.shopName:"")+'" oninput="reDomainPreview()"></div></div>'+
+ '<div class="f2"><div><label>Client Mobile</label><input class="finput" id="rcPhone" value="'+esc(s?s.phone:"")+'"></div>'+
+ '<div><label>Client Email</label><input class="finput" id="rcEmail" value="'+esc(s?s.email:"")+'"></div></div>'+
+ '<div class="f2"><div><label>Client User ID *</label><input class="finput" id="rcUser" value="'+esc(s?s.username:"")+'" placeholder="client login id"></div>'+
+ '<div><label>Client Password *</label><input class="finput" id="rcPass" value="'+esc(s?s.password:"")+'" placeholder="client password"></div></div>'+
+ '<h3 style="margin-top:20px">🎨 Design + Theme (14 Designs, 24 Themes)</h3><div class="f2"><div><label>Design</label><select class="finput" id="rcDesign">'+designOptions(s?s.design:"classic")+'</select></div>'+
+ '<div><label>Theme</label><select class="finput" id="rcTheme">'+themeOptions(s?s.theme:"red-bold")+'</select></div></div>'+
+ '<h3 style="margin-top:20px">🌐 Domain, Hosting & SSL</h3><div class="f3">'+
+ '<div><label>Domain Type</label><select class="finput" id="rcDomainType" onchange="reDomainPreview()"><option'+(s&&s.domainType==="Subdomain"?" selected":"")+'>Subdomain</option><option'+(s&&s.domainType==="Custom Domain"?" selected":"")+'>Custom Domain</option></select></div>'+
+ '<div><label>Custom Domain</label><input class="finput" id="rcCustomDomain" value="'+esc(s&&s.domainType==="Custom Domain"?s.domain:"")+'" placeholder="clientshop.in" oninput="reDomainPreview()"></div>'+
+ '<div><label>Hosting Plan</label><select class="finput" id="rcHosting"><option>Basic</option><option'+(s&&s.hostingPlan==="Pro"?" selected":"")+'>Pro</option><option'+(s&&s.hostingPlan==="Business"?" selected":"")+'>Business</option></select></div></div>'+
+ '<div class="notice ok" id="reDomainPreview"></div>'+
+ '<h3>🔑 License</h3><div class="f3"><div><label>Plan</label><select class="finput" id="rcPlan">'+Object.keys(PLANS).map(p=>'<option'+(s&&s.license.plan===p?" selected":"")+">"+p+"</option>").join("")+'</select></div>'+
+ '<div><label>Max Products</label><input class="finput" id="rcMaxProducts" type="number" value="'+(s?s.license.maxProducts:500)+'"></div>'+
+ '<div><label>Max Staff</label><input class="finput" id="rcMaxStaff" type="number" value="'+(s?s.license.maxStaff:5)+'"></div></div>'+
+ '<h3 style="margin-top:20px">⚙️ Client Features ON/OFF</h3>'+featureCheckboxes("rcFeature",s)+
+ '<div style="display:flex;gap:9px;margin-top:18px;flex-wrap:wrap"><button class="btn" style="padding:14px 26px" onclick="saveResellerStore()">'+(s?"💾 Save Changes":"🚀 Create Website + Live + License")+'</button>'+
+ (s?'<button class="btn ghost" onclick="editingResellerStoreId=\'\';resellerTab=\'clients\';renderReseller()">Cancel</button>':"")+"</div></div>";
+ reDomainPreview()}
+function reDomainPreview(){const shop=document.getElementById("rcShop");if(!shop)return;
+ const type=document.getElementById("rcDomainType").value,custom=document.getElementById("rcCustomDomain").value.trim().toLowerCase();
+ const domain=type==="Custom Domain"?(custom||"clientshop.in"):slugify(shop.value)+"."+DB.platform.baseDomain;
+ document.getElementById("reDomainPreview").innerHTML="🌐 Website live hogi: <b>https://"+esc(domain)+"</b> (SSL ke saath)"+
+ (type==="Custom Domain"?"<br><small>Custom domain: DNS CNAME server par point karo, phir My Clients me Go Live + SSL dabao.</small>":"<br><small>Subdomain turant live - alag cost nahi.</small>")}
+async function saveResellerStore(){const g=id=>document.getElementById(id).value.trim(),r=myReseller();
+ const clientName=g("rcClient"),shopName=g("rcShop"),username=g("rcUser"),password=g("rcPass");
+ if(!clientName||!shopName||!username)return toast("⚠️ Client name, shop name, user ID required");
+ if(!editingResellerStoreId&&!password)return toast("⚠️ Client password set karo");
+ if(!editingResellerStoreId&&reMine().length>=r.quota)return toast("⛔ Aapki quota full hai ("+r.quota+" clients). Admin se quota badhwao.");
+ if(DB.stores.some(s=>s.username===username&&s.id!==editingResellerStoreId))return toast("⚠️ Ye user ID pehle se hai");
+ const type=g("rcDomainType"),slug=slugify(shopName),plan=g("rcPlan");
+ const domain=type==="Custom Domain"?(g("rcCustomDomain").toLowerCase()||slug+".in"):slug+"."+DB.platform.baseDomain;
+ let store=editingResellerStoreId?storeById(editingResellerStoreId):null;const isNew=!store;
+ if(isNew)store=seedStore({products:[prod("Sample Product - Client will edit","General",499,999,50,"🛍️","Client photo, price, name badal sakta hai")]});
+ Object.assign(store,{clientName,shopName,slug,domain,domainType:type,hostingPlan:g("rcHosting"),
+  hostingStatus:type==="Custom Domain"?(store.hostingStatus==="Active"?"Active":"Pending DNS"):"Active",
+  ssl:type==="Custom Domain"?(store.ssl==="Active"?"Active":"Pending"):"Active",
+  design:g("rcDesign"),theme:g("rcTheme"),username,phone:g("rcPhone"),email:g("rcEmail"),resellerId});
+ if(password)store.password=password;
+ store.features=readFeatures("rcFeature");
+ if(isNew)store.license={key:makeKey(),plan,start:Date.now(),expiry:expiryFor(plan),maxProducts:+g("rcMaxProducts")||500,maxStaff:+g("rcMaxStaff")||5,status:"Active"};
+ else{store.license.maxProducts=+g("rcMaxProducts")||500;store.license.maxStaff=+g("rcMaxStaff")||5;
+  if(store.license.plan!==plan&&confirm("License plan badla hai. Naya "+plan+" license aaj se start karein?")){
+   store.license.plan=plan;store.license.start=Date.now();store.license.expiry=expiryFor(plan);store.license.status="Active"}}
+ if(isNew)DB.stores.unshift(store);
+ save();await syncStoreToServer(store);editingResellerStoreId="";resellerTab="clients";renderReseller();
+ toast(isNew?"🚀 Client website live: https://"+store.domain:"✅ Client website updated");
+ if(isNew)copyClientDetails(store.id,true)}
+function editResellerStore(id){editingResellerStoreId=id;resellerTab="create";renderReseller()}
+/* ---- Client: Company & Bill ---- */
+function upiQrUrl(s,amount){
+ if(s.payment.qrImg&&!amount)return s.payment.qrImg;
+ if(!s.payment.upiId)return s.payment.qrImg||"";
+ const data="upi://pay?pa="+encodeURIComponent(s.payment.upiId)+"&pn="+encodeURIComponent(s.payment.upiName||s.shopName)+(amount?"&am="+amount+"&cu=INR":"");
+ return "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data="+encodeURIComponent(data)}
+function clBill(){const s=myStore(),b=s.bill;
+ document.getElementById("clientBody").innerHTML='<div class="panel"><h3>🧾 Company Details & Bill Setting</h3>'+
+ '<p class="sub">Ye details aapke bill/invoice par print hongi - logo, GST, UPI QR ke saath.</p>'+
+ '<div class="f2"><div><label>Company Legal Name</label><input class="finput" id="blLegal" value="'+esc(b.legalName)+'" placeholder="'+esc(s.shopName)+'"></div>'+
+ '<div><label>GSTIN</label><input class="finput" id="blGstin" value="'+esc(b.gstin)+'" placeholder="03ABCDE1234F1Z5"></div></div>'+
+ '<div class="f2"><div><label>PAN</label><input class="finput" id="blPan" value="'+esc(b.pan)+'"></div>'+
+ '<div><label>State</label><input class="finput" id="blState" value="'+esc(b.state)+'" placeholder="Punjab"></div></div>'+
+ '<div class="f3"><div><label>Bill Prefix</label><input class="finput" id="blPrefix" value="'+esc(b.prefix)+'" placeholder="INV"></div>'+
+ '<div><label>Bill Format</label><select class="finput" id="blFormat"><option'+(b.format==="A4"?" selected":"")+'>A4</option><option'+(b.format==="A5"?" selected":"")+'>A5</option><option'+(b.format==="Thermal 80mm"?" selected":"")+'>Thermal 80mm</option><option'+(b.format==="Thermal 58mm"?" selected":"")+'>Thermal 58mm</option></select></div>'+
+ '<div><label>GST %</label><input class="finput" id="blGst" type="number" value="'+b.gstPercent+'"></div></div>'+
+ '<label>Bill Footer Message</label><input class="finput" id="blFooter" value="'+esc(b.footer)+'">'+
+ '<label>Terms & Conditions</label><textarea class="finput" id="blTerms" rows="2">'+esc(b.terms)+'</textarea>'+
+ '<div class="f3" style="margin-top:12px">'+
+ '<label style="border:1.5px solid var(--border);border-radius:12px;padding:11px;margin:0"><input type="checkbox" id="blShowLogo"'+(b.showLogo?" checked":"")+"> 🏷️ Logo on Bill</label>"+
+ '<label style="border:1.5px solid var(--border);border-radius:12px;padding:11px;margin:0"><input type="checkbox" id="blShowQR"'+(b.showQR?" checked":"")+"> 📱 UPI QR on Bill</label>"+
+ '<label style="border:1.5px solid var(--border);border-radius:12px;padding:11px;margin:0"><input type="checkbox" id="blShowGST"'+(b.showGST?" checked":"")+"> 🧾 GST on Bill</label></div>"+
+ '<div style="display:flex;gap:9px;margin-top:16px;flex-wrap:wrap"><button class="btn" onclick="saveBill()">💾 Save Bill Setting</button>'+
+ '<button class="btn dark" onclick="previewBill()">👁️ Sample Bill Dekho</button></div></div>'}
+async function saveBill(){const s=myStore(),g=id=>document.getElementById(id).value.trim();
+ s.bill={legalName:g("blLegal"),gstin:g("blGstin"),pan:g("blPan"),state:g("blState"),prefix:g("blPrefix")||"INV",
+ format:g("blFormat"),gstPercent:+g("blGst")||0,footer:g("blFooter"),terms:g("blTerms"),
+ showLogo:document.getElementById("blShowLogo").checked,showQR:document.getElementById("blShowQR").checked,showGST:document.getElementById("blShowGST").checked};
+ await saveClient("🧾 Bill setting saved!");renderClient()}
+function billHtml(s,order){
+ const b=s.bill,items=order?order.itemsText:"Sample Product × 1",total=order?order.total:999;
+ const gstAmt=b.showGST?Math.round(total*b.gstPercent/(100+b.gstPercent)):0;
+ const qr=b.showQR?upiQrUrl(s,total):"";
+ return '<div style="border:2px solid #111827;border-radius:14px;padding:20px;background:#fff;color:#111827;max-width:520px;margin:auto">'+
+ '<div style="display:flex;gap:12px;align-items:center">'+(b.showLogo&&s.logo?'<img src="'+s.logo+'" style="width:56px;height:56px;border-radius:12px;object-fit:cover">':"")+
+ "<div><b style='font-size:21px'>"+esc(b.legalName||s.shopName)+"</b><div style='font-size:13px;color:#555'>"+esc(s.address||"")+(s.phone?"<br>📞 "+esc(s.phone):"")+
+ (b.gstin?"<br>GSTIN: "+esc(b.gstin):"")+(b.state?" • "+esc(b.state):"")+"</div></div></div>"+
+ '<hr style="margin:14px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>Bill No: <b>'+esc(b.prefix)+'-1001</b></span><span>'+new Date().toLocaleDateString("en-IN")+'</span></div>'+
+ '<div style="margin:14px 0;font-size:15px;line-height:1.7">'+esc(items)+"</div>"+
+ (b.showGST?'<div style="display:flex;justify-content:space-between;font-size:14px"><span>GST ('+b.gstPercent+'% included)</span><span>'+money(gstAmt)+"</span></div>":"")+
+ '<div style="display:flex;justify-content:space-between;font-size:19px;font-weight:900;border-top:2px dashed #ccc;padding-top:10px;margin-top:8px"><span>Total</span><span>'+money(total)+"</span></div>"+
+ (qr?'<div style="text-align:center;margin-top:14px"><img src="'+qr+'" style="width:150px;height:150px"><div style="font-weight:800;font-size:13px">📱 Scan & Pay '+money(total)+(s.payment.upiId?"<br>"+esc(s.payment.upiId):"")+"</div></div>":"")+
+ '<p style="text-align:center;font-size:13px;margin-top:12px">'+esc(b.footer)+'</p><p style="font-size:11px;color:#666;text-align:center">'+esc(b.terms)+"</p></div>"}
+function previewBill(){openModal("<h2 style='text-align:center;margin-bottom:14px'>🧾 Sample Bill ("+esc(myStore().bill.format)+")</h2>"+billHtml(myStore())+
+ '<button class="btn" style="width:100%;margin-top:16px" onclick="window.print()">🖨️ Print Bill</button><button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Close</button>')}
+/* ---- Client: Payment QR & API ---- */
+function clPayment(){const s=myStore(),p=s.payment;tmpQR=p.qrImg||"";
+ const qr=upiQrUrl(s,0);
+ document.getElementById("clientBody").innerHTML='<div class="panel"><h3>💳 Payment Setting - UPI QR Code</h3>'+
+ '<p class="sub">Apni UPI ID dalo - QR code auto ban jayega. Customer scan karke direct aapke account me payment karega. Bill par amount ke saath dynamic QR bhi banega.</p>'+
+ '<div class="f2"><div><label>UPI ID (VPA)</label><input class="finput" id="payUpi" value="'+esc(p.upiId)+'" placeholder="yourshop@okhdfcbank / 9876543210@paytm"></div>'+
+ '<div><label>UPI Name (account name)</label><input class="finput" id="payUpiName" value="'+esc(p.upiName)+'" placeholder="'+esc(s.shopName)+'"></div></div>'+
+ '<div class="f2" style="margin-top:6px"><div>'+uploadBox("qr","📱 Apna QR Photo Upload (optional)",tmpQR,"handlePhoto(this,d=>{tmpQR=d;toast('📱 QR photo ready - Save dabao')})")+'</div>'+
+ '<div style="text-align:center">'+(qr?'<img src="'+qr+'" style="width:190px;height:190px;border:2px solid var(--border);border-radius:16px"><div class="muted"><b>Your Payment QR</b><br>'+esc(p.upiId)+"</div>":"<div class='empty'><span class='e'>📱</span>UPI ID dalo, QR yahan dikhega</div>")+'</div></div>'+
+ '<label style="border:1.5px solid var(--border);border-radius:12px;padding:11px"><input type="checkbox" id="payCod"'+(p.cod?" checked":"")+"> 💵 Cash on Delivery (COD) ON</label>"+
+ (s.features.paymentAPI?
+ '<h3 style="margin-top:22px">🔌 Payment API Integration</h3><p class="sub">Apna payment gateway account jodo. Keys sirf aapke server par save hoti hain, website par customer ko kabhi nahi dikhti.</p>'+
+ '<div class="f2"><div><label>Razorpay Key ID</label><input class="finput" id="payRzpKey" value="'+esc(p.razorpayKey)+'" placeholder="rzp_live_..."></div>'+
+ '<div><label>Razorpay Key Secret</label><input class="finput" id="payRzpSecret" type="password" value="'+esc(p.razorpaySecret)+'" placeholder="••••••••"></div></div>'+
+ '<div class="f2"><div><label>Stripe Publishable Key</label><input class="finput" id="payStripe" value="'+esc(p.stripeKey)+'" placeholder="pk_live_..."></div>'+
+ '<div><label>Paytm Merchant ID (MID)</label><input class="finput" id="payPaytm" value="'+esc(p.paytmMid)+'"></div></div>'+
+ '<div class="f2"><div><label>PhonePe Merchant ID</label><input class="finput" id="payPhonepe" value="'+esc(p.phonepeMid)+'"></div>'+
+ '<div><label>WhatsApp API Token</label><input class="finput" id="payWaApi" type="password" value="'+esc(p.whatsappApiToken)+'" placeholder="Order message API ke liye"></div></div>'+
+ '<h3 style="margin-top:20px">🌐 Custom API / Webhook (koi bhi API jodo)</h3>'+
+ '<div class="f2"><div><label>Webhook / API URL</label><input class="finput" id="payWebhook" value="'+esc(p.webhookUrl)+'" placeholder="https://yourapi.com/order-webhook"></div>'+
+ '<div><label>API Key</label><input class="finput" id="payApiKey" type="password" value="'+esc(p.apiKey)+'"></div></div>'+
+ '<p class="muted" style="margin-top:8px">Har naye order par is URL par order data bheja jayega (CRM, accounting, delivery API - kuch bhi jodo).</p>'
+ :'<div class="notice warn" style="margin-top:16px">🔒 Payment API feature admin ne OFF rakha hai. Razorpay/Stripe jodne ke liye admin se ON karwao.</div>')+
+ '<div style="display:flex;gap:9px;margin-top:16px;flex-wrap:wrap"><button class="btn" style="padding:13px 24px" onclick="savePayment()">💾 Save Payment Setting</button>'+
+ (s.features.paymentAPI?'<button class="btn dark" onclick="testWebhook()">🧪 Test API / Webhook</button>':"")+"</div></div>"}
+async function savePayment(){const s=myStore(),g=id=>{const e=document.getElementById(id);return e?e.value.trim():""};
+ s.payment.upiId=g("payUpi");s.payment.upiName=g("payUpiName");s.payment.qrImg=tmpQR;
+ s.payment.cod=document.getElementById("payCod").checked;
+ if(s.features.paymentAPI){s.payment.razorpayKey=g("payRzpKey");s.payment.razorpaySecret=g("payRzpSecret");
+  s.payment.stripeKey=g("payStripe");s.payment.paytmMid=g("payPaytm");s.payment.phonepeMid=g("payPhonepe");
+  s.payment.whatsappApiToken=g("payWaApi");s.payment.webhookUrl=g("payWebhook");s.payment.apiKey=g("payApiKey")}
+ await saveClient("💳 Payment setting saved - UPI QR live!");renderClient()}
+async function testWebhook(){const s=myStore();
+ if(!s.payment.webhookUrl)return toast("⚠️ Pehle Webhook URL dalo aur Save karo");
+ try{await fetch(s.payment.webhookUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({test:true,store:s.shopName,domain:s.domain,apiKey:s.payment.apiKey?"set":""})});
+  toast("🧪 Test data API par bheja gaya - apna API panel check karo")}
+ catch(e){toast("❌ API connect nahi hua: "+e.message)}}
+/* ---- Preview checkout with UPI QR + bill (overrides v1) ---- */
+async function previewCheckout(storeId){
+ const s=storeById(storeId);const items=Object.entries(previewCart).map(([pid,qty])=>({p:s.products.find(x=>x.id===pid),qty})).filter(x=>x.p);
+ if(!items.length)return toast("🛒 Cart is empty - add a product first");
+ const total=items.reduce((a,x)=>a+x.p.price*x.qty,0);
+ const lines=items.map(x=>x.p.name+" × "+x.qty+" = "+money(x.p.price*x.qty)).join("\n");
+ const qr=s.features.paymentQR?upiQrUrl(s,total):"";
+ openModal("<h2 style='text-align:center'>🧾 Order Summary</h2><p style='white-space:pre-line;margin:12px 0;line-height:1.7'>"+esc(lines)+"</p>"+
+ '<div style="display:flex;justify-content:space-between;font-size:20px;font-weight:900;border-top:2px dashed var(--border);padding-top:10px"><span>Total</span><span>'+money(total)+"</span></div>"+
+ (qr?'<div style="text-align:center;margin:16px 0"><img src="'+qr+'" style="width:200px;height:200px;border:2px solid var(--border);border-radius:16px"><div style="font-weight:800">📱 Scan & Pay '+money(total)+'</div><div class="muted">'+esc(s.payment.upiId)+'</div>'+
+ '<a class="btn green" style="display:block;margin-top:10px" href="upi://pay?pa='+encodeURIComponent(s.payment.upiId)+"&pn="+encodeURIComponent(s.payment.upiName||s.shopName)+"&am="+total+'&cu=INR">📱 UPI App Se Pay Karo</a></div>':"")+
+ (s.features.whatsappOrder&&s.whatsappStore?'<button class="btn green" style="width:100%;margin-top:9px" onclick="window.open(\'https://wa.me/'+s.whatsappStore.replace(/\D/g,"")+"?text="+encodeURIComponent("Hello "+s.shopName+", I want to order:\n"+lines+"\nTotal: "+money(total))+'\',\'_blank\')">💬 WhatsApp Par Order Karo</button>':"")+
+ (s.features.cod&&s.payment.cod?'<button class="btn" style="width:100%;margin-top:9px" onclick="placePreviewOrder(\''+s.id+'\')">💵 Cash on Delivery - Order Place Karo</button>':"")+
+ '<button class="btn ghost" style="width:100%;margin-top:9px" onclick="closeModal()">Close</button>')}
+async function placePreviewOrder(storeId){
+ const s=storeById(storeId);const items=Object.entries(previewCart).map(([pid,qty])=>({p:s.products.find(x=>x.id===pid),qty})).filter(x=>x.p);
+ const total=items.reduce((a,x)=>a+x.p.price*x.qty,0);
+ const order={id:"ORD"+Date.now().toString().slice(-6),date:Date.now(),name:"Website Customer",phone:"",total,pay:"COD",status:"Pending",items:items.map(x=>x.p.name+" × "+x.qty).join(", ")};
+ s.orders.unshift(order);items.forEach(x=>x.p.stock=Math.max(0,x.p.stock-x.qty));save();await syncStoreToServer(s);
+ if(s.features.paymentAPI&&s.payment.webhookUrl){try{fetch(s.payment.webhookUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({order,store:s.shopName,domain:s.domain})})}catch(e){}}
+ openModal("<h2 style='text-align:center;margin-bottom:14px'>🎉 Order Placed! "+order.id+"</h2>"+billHtml(s,{total,itemsText:order.items})+
+ '<button class="btn" style="width:100%;margin-top:16px" onclick="closeModal();previewStore(\''+s.id+'\')">Continue Shopping</button>')}
+renderHome();
+</script>
+</body></html>
